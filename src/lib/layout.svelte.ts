@@ -1,0 +1,432 @@
+import { defaultLayout, loadLayout, markSaved, onLayoutChanged, saveLayout } from './storage';
+import type { PanelColor } from './colors';
+import type { Card, Layout, Panel } from './types';
+import { trashStore, type TrashEntry } from './trash.svelte';
+import { hostname, newId, normalizeUrl } from './url';
+
+export interface Toast {
+  id: number;
+  message: string;
+  undo?: () => void;
+  /** Label for the action button (default "Undo"). */
+  actionLabel?: string;
+}
+
+const TOAST_MS = 6000;
+/** Above this many cards, "Open all" asks before opening. */
+const OPEN_ALL_CONFIRM = 10;
+
+class LayoutStore {
+  layout = $state<Layout>({ panels: [] });
+  ready = $state(false);
+  /** Card or panel id to flash briefly (duplicate drop, newly added). */
+  highlightId = $state<string | null>(null);
+  /** Panel whose title should switch to an inline editor. */
+  renamingPanelId = $state<string | null>(null);
+  toast = $state<Toast | null>(null);
+
+  #toastTimer = 0;
+  #highlightTimer = 0;
+
+  /** Normalised URLs of every saved card, for the open-tabs "saved" marker. */
+  savedUrls = $derived(
+    new Set(this.layout.panels.flatMap((p) => p.cards.map((c) => normalizeUrl(c.url)))),
+  );
+
+  async init(): Promise<void> {
+    const loaded = await loadLayout();
+    if (loaded) {
+      this.layout = loaded;
+      markSaved(loaded);
+    } else {
+      this.layout = defaultLayout();
+      await saveLayout(this.layout);
+    }
+    this.ready = true;
+    onLayoutChanged(async () => {
+      const fresh = await loadLayout();
+      if (fresh) {
+        this.layout = fresh;
+        markSaved(fresh);
+      }
+    });
+  }
+
+  save(): void {
+    saveLayout($state.snapshot(this.layout)).catch((err: unknown) => {
+      const quota = /quota/i.test(String(err));
+      this.showToast(
+        quota
+          ? 'Chrome sync storage is full. Export your layout from Settings as a backup.'
+          : 'Couldn’t save your changes. Try again.',
+      );
+    });
+  }
+
+  /** Replace the whole layout (import). Returns the previous layout for undo. */
+  replace(layout: Layout): Layout {
+    const before = $state.snapshot(this.layout) as Layout;
+    this.layout = layout;
+    this.save();
+    return before;
+  }
+
+  panel(id: string): Panel | undefined {
+    return this.layout.panels.find((p) => p.id === id);
+  }
+
+  // ---- feedback ---------------------------------------------------------
+
+  showToast(message: string, undo?: () => void, actionLabel?: string): void {
+    clearTimeout(this.#toastTimer);
+    this.toast = { id: Date.now(), message, undo, actionLabel };
+    this.#toastTimer = window.setTimeout(() => (this.toast = null), TOAST_MS);
+  }
+
+  dismissToast(): void {
+    clearTimeout(this.#toastTimer);
+    this.toast = null;
+  }
+
+  flash(id: string): void {
+    clearTimeout(this.#highlightTimer);
+    this.highlightId = id;
+    this.#highlightTimer = window.setTimeout(() => (this.highlightId = null), 1600);
+  }
+
+  /** Run a destructive change and offer an Undo that restores the previous layout. */
+  #withUndo(message: string, change: () => void): void {
+    const before = $state.snapshot(this.layout) as Layout;
+    change();
+    this.save();
+    this.showToast(message, () => {
+      this.layout = before;
+      this.save();
+      this.dismissToast();
+    });
+  }
+
+  // ---- panels -----------------------------------------------------------
+
+  toggleCollapsed(panelId: string): void {
+    const p = this.panel(panelId);
+    if (!p) return;
+    p.collapsed = !p.collapsed;
+    this.save();
+  }
+
+  addPanel(title = 'New section'): string {
+    const id = newId();
+    this.layout.panels.push({ id, title, collapsed: false, cards: [] });
+    this.save();
+    this.renamingPanelId = id;
+    return id;
+  }
+
+  renamePanel(panelId: string, title: string): void {
+    const p = this.panel(panelId);
+    const t = title.trim();
+    if (p && t && t !== p.title) {
+      p.title = t;
+      this.save();
+    }
+    this.renamingPanelId = null;
+  }
+
+  setColor(panelId: string, color: PanelColor | null): void {
+    const p = this.panel(panelId);
+    if (!p || (p.color ?? null) === color) return;
+    if (color) p.color = color;
+    else delete p.color;
+    this.save();
+  }
+
+  /** Keep a panel on this device only (local storage), or sync it again. */
+  async setLocal(panelId: string, local: boolean): Promise<void> {
+    const p = this.panel(panelId);
+    if (!p || !!p.local === local) return;
+    if (local) p.local = true;
+    else delete p.local;
+    try {
+      await saveLayout($state.snapshot(this.layout) as Layout);
+    } catch (err) {
+      // Most likely the sync quota: put it back where it was stored.
+      if (local) delete p.local;
+      else p.local = true;
+      this.showToast(
+        /quota/i.test(String(err))
+          ? 'Chrome sync storage is full, so this section stays on this device.'
+          : 'Couldn’t save your changes. Try again.',
+      );
+      return;
+    }
+    this.showToast(local ? `“${p.title}” is now kept on this device only` : `“${p.title}” now syncs to your other devices`);
+  }
+
+  /** Open every card in a panel in background tabs. Asks first when there are many. */
+  openAll(panelId: string): void {
+    const p = this.panel(panelId);
+    if (!p || !p.cards.length) return;
+    const urls = p.cards.map((c) => c.url);
+    const go = () => {
+      this.dismissToast();
+      for (const url of urls) void chrome.tabs.create({ url, active: false });
+    };
+    if (urls.length > OPEN_ALL_CONFIRM) this.showToast(`Open ${urls.length} tabs from “${p.title}”?`, go, 'Open all');
+    else go();
+  }
+
+  /** Move a section (with its cards) to the trash. Undo restores it. */
+  deletePanel(panelId: string): void {
+    const panels = this.layout.panels;
+    const i = panels.findIndex((x) => x.id === panelId);
+    if (i < 0) return;
+    const p = $state.snapshot(panels[i]) as Panel;
+    const trashId = trashStore.add({
+      kind: 'panel',
+      panel: p,
+      from: { index: i, prevId: panels[i - 1]?.id, nextId: panels[i + 1]?.id },
+    });
+    this.layout.panels = panels.filter((x) => x.id !== panelId);
+    this.save();
+    const n = p.cards.length;
+    this.#trashToast(`Moved “${p.title}”${n ? ` and ${n} shortcut${n === 1 ? '' : 's'}` : ''} to Trash`, trashId);
+  }
+
+  #trashToast(message: string, trashId: string): void {
+    this.showToast(message, () => {
+      this.dismissToast();
+      this.restore(trashId, { quiet: true });
+    });
+  }
+
+  // ---- trash ------------------------------------------------------------
+
+  /**
+   * Put a trashed card or section back where it was. A card whose section is in the trash
+   * brings that section back too; if the section is gone for good it is rebuilt (same
+   * name, colour and place). A card already in its section
+   * just highlights the existing one. Returns a message describing what happened, or
+   * null if the entry no longer exists. `quiet` skips the toast unless nothing moved.
+   */
+  restore(trashId: string, { quiet = false } = {}): string | null {
+    const entry = trashStore.get(trashId);
+    if (!entry) return null;
+    trashStore.remove(trashId);
+    const msg = entry.kind === 'card' ? this.#restoreCard(entry) : this.#restorePanel(entry);
+    this.save();
+    if (!quiet || msg.startsWith('Already')) this.showToast(msg);
+    return msg;
+  }
+
+  /** Slot for an item between remembered neighbours, else at its old index. */
+  #slot<T extends { id: string }>(list: T[], from: { index: number; prevId?: string; nextId?: string }): number {
+    const prev = from.prevId ? list.findIndex((x) => x.id === from.prevId) : -1;
+    if (prev >= 0) return prev + 1;
+    const next = from.nextId ? list.findIndex((x) => x.id === from.nextId) : -1;
+    if (next >= 0) return next;
+    return Math.min(Math.max(from.index, 0), list.length);
+  }
+
+  #restoreCard(entry: Extract<TrashEntry, { kind: 'card' }>): string {
+    const { card, from } = entry;
+    const label = card.name || hostname(card.url);
+    let p = this.panel(from.panelId);
+    let also = '';
+    if (!p) {
+      // Its section is in the trash too: that is where the card belongs, so bring it back.
+      const sectionEntry = trashStore.entries.find((e) => e.kind === 'panel' && e.panel.id === from.panelId);
+      if (sectionEntry?.kind === 'panel') {
+        trashStore.remove(sectionEntry.id);
+        this.#restorePanel(sectionEntry);
+        p = this.panel(from.panelId);
+        also = ' (section restored too)';
+      }
+    }
+    if (!p) {
+      const rebuilt: Panel = { id: from.panelId, title: from.panelTitle, collapsed: false, cards: [] };
+      if (from.panelColor) rebuilt.color = from.panelColor;
+      if (from.panelLocal) rebuilt.local = true;
+      const panels = this.layout.panels;
+      panels.splice(Math.min(from.panelIndex, panels.length), 0, rebuilt);
+      p = this.panel(rebuilt.id)!;
+    }
+    const norm = normalizeUrl(card.url);
+    const dup = p.cards.find((c) => normalizeUrl(c.url) === norm);
+    if (p.collapsed) p.collapsed = false;
+    if (dup) {
+      this.flash(dup.id);
+      return `Already in ${p.title}`;
+    }
+    const id = p.cards.some((c) => c.id === card.id) ? newId() : card.id;
+    p.cards.splice(this.#slot(p.cards, from), 0, { ...card, id });
+    this.flash(id);
+    return `Restored “${label}” to ${p.title}${also}`;
+  }
+
+  #restorePanel(entry: Extract<TrashEntry, { kind: 'panel' }>): string {
+    const panel = entry.panel;
+    const existing = this.panel(panel.id);
+    if (existing) {
+      // A card restore rebuilt this section meanwhile: merge the rest back in.
+      const seen = new Set(existing.cards.map((c) => normalizeUrl(c.url)));
+      const ids = new Set(existing.cards.map((c) => c.id));
+      for (const c of panel.cards) {
+        if (seen.has(normalizeUrl(c.url))) continue;
+        existing.cards.push(ids.has(c.id) ? { ...c, id: newId() } : c);
+      }
+      this.flash(existing.id);
+      return `Restored “${panel.title}”`;
+    }
+    const panels = this.layout.panels;
+    panels.splice(this.#slot(panels, entry.from), 0, panel);
+    this.flash(panel.id);
+    return `Restored “${panel.title}”`;
+  }
+
+  // ---- cards ------------------------------------------------------------
+
+  /**
+   * Add a card. If the URL is already in that panel, highlight the existing card instead.
+   * Returns the id of the new or existing card.
+   */
+  addCard(panelId: string, url: string, name?: string, index?: number): { id: string; added: boolean } {
+    const p = this.panel(panelId);
+    if (!p) throw new Error('No such panel');
+    const norm = normalizeUrl(url);
+    const existing = p.cards.find((c) => normalizeUrl(c.url) === norm);
+    if (existing) {
+      if (p.collapsed) p.collapsed = false;
+      this.flash(existing.id);
+      return { id: existing.id, added: false };
+    }
+    const card: Card = { id: newId(), url };
+    const n = name?.trim();
+    if (n) card.name = n;
+    p.cards.splice(index ?? p.cards.length, 0, card);
+    if (p.collapsed) p.collapsed = false;
+    this.save();
+    this.flash(card.id);
+    return { id: card.id, added: true };
+  }
+
+  /**
+   * Add several shortcuts at once (a dragged window). Skips URLs already in the panel and
+   * repeats within the batch. Offers Undo. Returns the number added.
+   */
+  addCards(panelId: string, items: { url: string; title?: string }[], index?: number): { added: { url: string; title?: string }[]; skipped: number } {
+    const p = this.panel(panelId);
+    if (!p) return { added: [], skipped: items.length };
+    const seen = new Set(p.cards.map((c) => normalizeUrl(c.url)));
+    const fresh = items.filter((it) => {
+      const n = normalizeUrl(it.url);
+      if (seen.has(n)) return false;
+      seen.add(n);
+      return true;
+    });
+    const skipped = items.length - fresh.length;
+    if (!fresh.length) {
+      if (p.collapsed) p.collapsed = false;
+      this.save();
+      this.showToast(items.length === 1 ? `That tab is already in ${p.title}` : `Those tabs are all already in ${p.title}`);
+      return { added: [], skipped };
+    }
+    const note = skipped ? ` (${skipped} already there)` : '';
+    this.#withUndo(`Added ${fresh.length} shortcut${fresh.length === 1 ? '' : 's'} to ${p.title}${note}`, () => {
+      const cards = fresh.map((it): Card => ({ id: newId(), url: it.url }));
+      p.cards.splice(index ?? p.cards.length, 0, ...cards);
+      if (p.collapsed) p.collapsed = false;
+      this.flash(p.id);
+    });
+    return { added: fresh, skipped };
+  }
+
+  findCard(cardId: string): { panel: Panel; card: Card } | undefined {
+    for (const panel of this.layout.panels) {
+      const card = panel.cards.find((c) => c.id === cardId);
+      if (card) return { panel, card };
+    }
+  }
+
+  /** Update a card's URL and/or name. Returns false if the new URL duplicates another card in the panel. */
+  updateCard(cardId: string, url: string, name: string): boolean {
+    const found = this.findCard(cardId);
+    if (!found) return false;
+    const norm = normalizeUrl(url);
+    const dup = found.panel.cards.find((c) => c.id !== cardId && normalizeUrl(c.url) === norm);
+    if (dup) {
+      this.flash(dup.id);
+      return false;
+    }
+    found.card.url = url;
+    const n = name.trim();
+    if (n) found.card.name = n;
+    else delete found.card.name;
+    this.save();
+    return true;
+  }
+
+  /**
+   * Move a card to `index` in another (or the same) panel. If the target panel already holds
+   * the same URL, the existing card is highlighted and nothing moves.
+   */
+  moveCard(cardId: string, toPanelId: string, index: number): void {
+    const found = this.findCard(cardId);
+    const to = this.panel(toPanelId);
+    if (!found || !to) return;
+    const from = found.panel;
+    if (from.id !== to.id) {
+      const norm = normalizeUrl(found.card.url);
+      const dup = to.cards.find((c) => normalizeUrl(c.url) === norm);
+      if (dup) {
+        this.flash(dup.id);
+        this.showToast(`Already in ${to.title}`);
+        return;
+      }
+    }
+    const fromIndex = from.cards.findIndex((c) => c.id === cardId);
+    if (from.id === to.id && (index === fromIndex || index === fromIndex + 1)) return;
+    const [card] = from.cards.splice(fromIndex, 1);
+    if (from.id === to.id && fromIndex < index) index--;
+    to.cards.splice(Math.min(index, to.cards.length), 0, card);
+    if (to.collapsed) to.collapsed = false;
+    this.save();
+    this.flash(card.id);
+  }
+
+  movePanel(panelId: string, index: number): void {
+    const panels = this.layout.panels;
+    const from = panels.findIndex((p) => p.id === panelId);
+    if (from < 0 || index === from || index === from + 1) return;
+    const [p] = panels.splice(from, 1);
+    panels.splice(from < index ? index - 1 : index, 0, p);
+    this.save();
+  }
+
+  /** Move a card to the trash. Undo restores it. */
+  deleteCard(cardId: string): void {
+    const found = this.findCard(cardId);
+    if (!found) return;
+    const { panel, card } = found;
+    const i = panel.cards.findIndex((c) => c.id === cardId);
+    const trashId = trashStore.add({
+      kind: 'card',
+      card: $state.snapshot(card) as Card,
+      from: {
+        panelId: panel.id,
+        panelTitle: panel.title,
+        ...(panel.color ? { panelColor: panel.color } : {}),
+        ...(panel.local ? { panelLocal: true } : {}),
+        panelIndex: this.layout.panels.findIndex((p) => p.id === panel.id),
+        index: i,
+        prevId: panel.cards[i - 1]?.id,
+        nextId: panel.cards[i + 1]?.id,
+      },
+    });
+    panel.cards = panel.cards.filter((c) => c.id !== cardId);
+    this.save();
+    this.#trashToast(`Moved “${card.name || hostname(card.url)}” to Trash`, trashId);
+  }
+}
+
+export const layoutStore = new LayoutStore();

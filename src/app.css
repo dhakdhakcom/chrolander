@@ -1,0 +1,108 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef0f3;
+  --border: #e2e5ea;
+  --text: #1b1f24;
+  --muted: #5d6673;
+  --accent: #2f6fed;
+}
+:root.dark {
+  --bg: #131518;
+  --surface: #1c1f24;
+  --surface-2: #252930;
+  --border: #2e333b;
+  --text: #e8eaee;
+  --muted: #9aa3ae;
+  --accent: #6b9bff;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+@keyframes flash {
+  0%, 60% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.flash {
+  animation: flash 1.6s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash { animation: none; }
+}
+
+/* Drop indicators */
+.drop-before::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: -8px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.panel-drop-before::before {
+  content: '';
+  position: absolute;
+  border-radius: 2px;
+  background: var(--accent);
+  left: -10px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+}
+[data-cols='1'] .panel-drop-before::before {
+  left: 0;
+  right: 0;
+  top: -10px;
+  bottom: auto;
+  width: auto;
+  height: 3px;
+}
+
+.wordmark {
+  background: linear-gradient(100deg, #2563eb 0%, #6366f1 45%, #a855f7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+:root.dark .wordmark {
+  background-image: linear-gradient(100deg, #60a5fa 0%, #818cf8 45%, #c084fc 100%);
+}
+
+/* Brand gradient button, same colours as the logo, white text in both themes. */
+.btn-brand {
+  background: linear-gradient(100deg, #2563eb 0%, #4f46e5 55%, #7c3aed 100%);
+}
+
+/* Pastel section colours: the tint is set inline as --panel-tint. */
+.tinted {
+  --surface: color-mix(in srgb, var(--panel-tint) 50%, #ffffff);
+  --surface-2: color-mix(in srgb, var(--panel-tint) 18%, #ffffff);
+  --border: color-mix(in srgb, var(--panel-tint) 70%, #c9ced6);
+  --muted: color-mix(in srgb, var(--panel-tint) 15%, #4f5864);
+  background: var(--surface);
+}
+:root.dark .tinted {
+  --surface: color-mix(in srgb, var(--panel-tint) 17%, #1c1f24);
+  --surface-2: color-mix(in srgb, var(--panel-tint) 10%, #23272d);
+  --border: color-mix(in srgb, var(--panel-tint) 30%, #2e333b);
+  --muted: color-mix(in srgb, var(--panel-tint) 25%, #9aa3ae);
+}

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Chrolander",
+  "short_name": "Chrolander",
+  "version": "0.9.1",
+  "description": "Turn your new tab into sections of shortcut cards. Drag open tabs in to save them, and keep your layout in sync across computers.",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": [
+    "tabs",
+    "storage",
+    "favicon"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "minimum_chrome_version": "125",
+  "options_ui": {
+    "page": "settings.html",
+    "open_in_tab": true
+  }
+}
