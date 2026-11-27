@@ -5,7 +5,7 @@
   const show = $derived(
     metaStore.siteAccess === false &&
       !metaStore.declined &&
-      layoutStore.layout.panels.some((p) => p.cards.length > 0),
+      layoutStore.visiblePanels.some((p) => p.cards.length > 0),
   );
 </script>
 

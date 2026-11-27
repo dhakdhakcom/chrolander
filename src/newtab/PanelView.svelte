@@ -11,6 +11,7 @@
   import { settingsStore } from '../lib/settings.svelte';
   import { PANEL_COLORS, isPanelColor, type PanelColor } from '../lib/colors';
   import Icon from './Icon.svelte';
+  import { deviceStore } from '../lib/devices.svelte';
 
   let { panel, index, dropBefore = false }: { panel: Panel; index: number; dropBefore?: boolean } = $props();
   let section: HTMLElement;
@@ -18,6 +19,7 @@
   const target = $derived(dnd.cardTarget?.panelId === panel.id ? dnd.cardTarget.index : null);
   const draggingPanel = $derived(dnd.item?.kind === 'panel' && dnd.item.panelId === panel.id);
 
+  const shownOn = $derived(panel.devices?.length ? panel.devices.map((id) => deviceStore.label(id)).join(', ') : '');
   const tint = $derived(isPanelColor(panel.color) ? PANEL_COLORS[panel.color].hex : null);
 
   /** Cards, tabs, windows and links dragged in from elsewhere can land here; panels can't. */
@@ -101,9 +103,9 @@
     ...(panel.cards.length ? [{ label: 'Open all in new tabs', icon: 'openAll' as const, action: () => layoutStore.openAll(panel.id) }] : []),
     { label: 'Rename', icon: 'rename', action: () => (layoutStore.renamingPanelId = panel.id) },
     { label: 'Colors', icon: 'palette', submenu: colorItems },
-    { label: 'This device only', icon: 'device', checked: !!panel.local, action: () => void layoutStore.setLocal(panel.id, !panel.local) },
+    { label: 'Show on devices…', icon: 'device', action: () => ui.openVisibility(panel.id) },
     ...(index > 0 ? [{ label: 'Move up', icon: 'up' as const, action: () => layoutStore.movePanel(panel.id, index - 1) }] : []),
-    ...(index < layoutStore.layout.panels.length - 1
+    ...(index < layoutStore.visiblePanels.length - 1
       ? [{ label: 'Move down', icon: 'down' as const, action: () => layoutStore.movePanel(panel.id, index + 2) }]
       : []),
     { label: 'Delete section', icon: 'trash', action: () => layoutStore.deletePanel(panel.id), danger: true },
@@ -174,6 +176,10 @@
           {#if panel.local}
             <span class="flex shrink-0 items-center text-[var(--muted)]" title="Kept on this device only, not synced">
               <Icon name="device" class="size-3.5" /><span class="sr-only">(this device only)</span>
+            </span>
+          {:else if shownOn}
+            <span class="flex shrink-0 items-center text-[var(--muted)]" title="Shown on {shownOn}">
+              <Icon name="devices" class="size-3.5" /><span class="sr-only">(shown on {shownOn})</span>
             </span>
           {/if}
         </button>

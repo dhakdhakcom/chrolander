@@ -40,8 +40,13 @@ cards then show the tab title and icon instead.
   kept in Chrome's extension sync storage. If you are signed in to Chrome with sync turned on, Chrome copies it to your Google account
   so it appears on your other computers. That copy is handled by Google under
   [Google's Privacy Policy](https://policies.google.com/privacy); the Chrolander developer cannot see it.
+- **Your device list**: for each computer where Chrolander opens, a random id, the name you give it (it starts as something like
+  "Windows PC") and the day it last opened Chrolander. It is kept in the same sync storage, so you can choose which computers show a
+  section. Chrolander reads no serial numbers, hardware ids or account details to make it; the id is created at random when
+  Chrolander first runs. You can rename or forget a device in Settings.
 - **Sections marked "This device only"**, the card titles and descriptions fetched from sites, and small preferences (such as your
   theme, and whether you said "Not now" to site access). These stay in this browser on this computer and are never synced.
+  Sections you show on chosen devices are still synced to all of them, and are only hidden on the others.
 - **The Trash**: cards and sections you delete are kept in this browser for 30 days so you can restore them, then removed for good.
   You can empty the Trash at any time.
 - **Backup files** you export are saved wherever you choose. Chrolander does not keep or upload them.

@@ -63,8 +63,15 @@
         the Chrolander developer cannot see it.
       </li>
       <li>
+        <strong>Your device list</strong>: for each computer where Chrolander opens, a random id, the name you give it (it starts as
+        something like "Windows PC") and the day it last opened Chrolander. It is kept in the same sync storage, so you can choose which
+        computers show a section. Chrolander reads no serial numbers, hardware ids or account details to make it; the id is created at random
+        when Chrolander first runs. You can rename or forget a device in Settings.
+      </li>
+      <li>
         <strong>Sections marked "This device only"</strong>, the card titles and descriptions fetched from sites, and small preferences (such
-        as your theme, and whether you said "Not now" to site access). These stay in this browser on this computer and are never synced.
+        as your theme, and whether you said "Not now" to site access). These stay in this browser on this computer and are never synced. Sections you show on chosen devices
+        are still synced to all of them, and are only hidden on the others.
       </li>
       <li>
         <strong>The Trash</strong>: cards and sections you delete are kept in this browser for 30 days so you can restore them, then removed

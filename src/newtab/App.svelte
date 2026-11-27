@@ -15,6 +15,7 @@
   import TabsPanel from './TabsPanel.svelte';
   import ToastView from './ToastView.svelte';
   import TrashDialog from './TrashDialog.svelte';
+  import VisibilityDialog from './VisibilityDialog.svelte';
   import Icon from './Icon.svelte';
 
   onMount(() => {
@@ -27,7 +28,7 @@
   // Fetch details for any card that has never been fetched on this machine.
   $effect(() => {
     if (!metaStore.siteAccess || !layoutStore.ready) return;
-    metaStore.fetchMissing(layoutStore.layout.panels.flatMap((p) => p.cards.map((c) => c.url)));
+    metaStore.fetchMissing(layoutStore.visiblePanels.flatMap((p) => p.cards.map((c) => c.url)));
   });
 
   let stack = $state<HTMLElement>();
@@ -45,7 +46,7 @@
   function onPanelDragOverEnd(e: DragEvent) {
     if (dnd.item?.kind !== 'panel') return;
     e.preventDefault();
-    dnd.panelTarget = layoutStore.layout.panels.length;
+    dnd.panelTarget = layoutStore.visiblePanels.length;
   }
 
   function onPanelDrop(e: DragEvent) {
@@ -64,7 +65,7 @@
     const url = parseUserUrl(e.clipboardData?.getData('text/plain') ?? '');
     if (!url) return;
     e.preventDefault();
-    const first = layoutStore.layout.panels[0] ?? layoutStore.panel(layoutStore.addPanel('Favorites'));
+    const first = layoutStore.visiblePanels[0] ?? layoutStore.panel(layoutStore.addPanel('Favorites'));
     if (!first) return;
     layoutStore.renamingPanelId = null;
     const { added } = layoutStore.addCard(first.id, url);
@@ -127,19 +128,29 @@
         ondragover={onPanelDragOver}
         ondrop={onPanelDrop}
       >
-        {#each layoutStore.layout.panels as panel, i (panel.id)}
+        {#each layoutStore.visiblePanels as panel, i (panel.id)}
           <PanelView {panel} index={i} dropBefore={dnd.panelTarget === i} />
         {/each}
       </div>
+      <div class="mt-4 mb-20 flex flex-wrap items-center gap-4">
       <button
         type="button"
-        class="mt-4 mb-20 btn-brand inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] {dnd.panelTarget === layoutStore.layout.panels.length ? 'ring-4 ring-[color-mix(in_srgb,var(--accent)_35%,transparent)]' : ''}"
+        class="btn-brand inline-flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] {dnd.panelTarget === layoutStore.visiblePanels.length ? 'ring-4 ring-[color-mix(in_srgb,var(--accent)_35%,transparent)]' : ''}"
         ondragover={onPanelDragOverEnd}
         ondrop={onPanelDrop}
         onclick={() => layoutStore.addPanel()}
       >
         <span class="text-base leading-none" aria-hidden="true">+</span> New Section
       </button>
+      {#if layoutStore.hiddenCount}
+        <a
+          href={chrome.runtime.getURL('settings.html#devices')}
+          target="_blank"
+          class="text-sm text-[var(--muted)] hover:text-[var(--text)] hover:underline"
+          >{layoutStore.hiddenCount} section{layoutStore.hiddenCount === 1 ? ' is' : 's are'} hidden on this device</a
+        >
+      {/if}
+      </div>
     {/if}
   </main>
 
@@ -150,4 +161,5 @@
 
 <CardDialog />
 <TrashDialog />
+<VisibilityDialog />
 <ToastView />

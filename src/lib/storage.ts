@@ -1,11 +1,12 @@
 import { isPanelColor } from './colors';
 import type { Card, Layout, Panel } from './types';
-import { newId } from './url';
+import { isValidId, newId } from './url';
 
 /*
  * Synced layout format (chrome.storage.sync, ~100 KB total, 8 KB per item):
  *   o        -> string[]                     order of the synced panels
- *   p:<id>   -> { t, c?, r?, k: [id, url, name?][] }   one panel per key
+ *   p:<id>   -> { t, c?, r?, v?, k: [id, url, name?][] }   one panel per key
+ * `v` lists the device ids a section is shown on (absent = all devices).
  * Short keys keep a few hundred cards inside the quota.
  *
  * "This device only" panels live in chrome.storage.local under one key:
@@ -19,6 +20,8 @@ interface CompactPanel {
   c?: 1;
   /** Colour key. */
   r?: string;
+  /** Device ids this section is shown on. */
+  v?: string[];
   k: CompactCard[];
 }
 interface LocalData {
@@ -37,6 +40,7 @@ function toCompact(p: Panel): CompactPanel {
   };
   if (p.collapsed) out.c = 1;
   if (p.color) out.r = p.color;
+  if (p.devices?.length && !p.local) out.v = p.devices;
   return out;
 }
 
@@ -49,6 +53,10 @@ function fromCompact(id: string, cp: CompactPanel, local: boolean): Panel {
   };
   if (isPanelColor(cp.r)) p.color = cp.r;
   if (local) p.local = true;
+  else if (Array.isArray(cp.v)) {
+    const v = cp.v.filter(isValidId);
+    if (v.length) p.devices = v;
+  }
   return p;
 }
 

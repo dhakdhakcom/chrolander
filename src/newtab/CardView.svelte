@@ -50,7 +50,7 @@
     ...(position.index >= 0 && position.index < position.count - 1
       ? [{ label: 'Move right', icon: 'right' as const, action: () => void shift(1) }]
       : []),
-    ...layoutStore.layout.panels
+    ...layoutStore.visiblePanels
       .filter((p) => p.id !== panelId)
       .map((p): MenuItem => ({ label: `Move to ${p.title}`, icon: 'move', action: () => layoutStore.moveCard(card.id, p.id, p.cards.length) })),
     { label: 'Delete', icon: 'trash', action: () => layoutStore.deleteCard(card.id), danger: true },

@@ -58,7 +58,7 @@ FEATURES
 • Drag to save: drop a tab into a section to turn it into a card. Drop a whole window heading to save all of its tabs at once. The tabs stay open.
 • Add by hand or by paste: click + to type an address, or paste a link anywhere on the page.
 • Open all: open every card in a section in one click.
-• Syncs across computers: your sections and settings follow you through Chrome sync. Mark a section "This device only" to keep it on one computer.
+• Syncs across computers: your sections and settings follow you through Chrome sync. Show each section on all your devices, on this device only, or on the computers you pick (name them "Work laptop", "Home PC" and so on).
 • Make it yours: light, dark or system theme, compact or comfortable cards, one to four columns, and open cards in the foreground or background.
 • Safe edits: deletes happen instantly with an Undo button, and deleted cards and sections wait in the Trash for 30 days. Export and import your layout as a backup file.
 • Keyboard friendly: every drag has a menu alternative (Move left, Move right, Move to another section, Save an open tab to a section).
@@ -121,7 +121,7 @@ Paste each row's justification into the matching box.
 | Permission | What the user sees at install | Justification |
 |---|---|---|
 | `tabs` | "Read your browsing history" | The new tab page lists the user's currently open tabs (title, URL, favicon) in a side panel so they can switch to a tab, close it, or drag it into a section to save it as a shortcut card. It also marks open tabs that are already saved. Tabs are read only while the new tab page is open, are never transmitted, and are stored only when the user explicitly saves one as a card. The extension does not use the `history` API. |
-| `storage` | No warning | Saves the user's sections, shortcuts, friendly names, colors and settings in `chrome.storage.sync` so they appear on the user's other signed-in computers. Uses `chrome.storage.local` for device-only sections, the cache of fetched card titles and descriptions, the 30-day Trash of deleted items, and small local preferences. Nothing is sent to the developer. |
+| `storage` | No warning | Saves the user's sections, shortcuts, friendly names, colors and settings in `chrome.storage.sync` so they appear on the user's other signed-in computers, plus a small device list (a random id per install, a user-editable name and the day it last opened) so the user can choose which computers show a section. Uses `chrome.storage.local` for device-only sections, the cache of fetched card titles and descriptions, the 30-day Trash of deleted items, and small local preferences. Nothing is sent to the developer. |
 | `favicon` | No warning | Shows each card's and each open tab's site icon from Chrome's local favicon cache (`chrome-extension://<id>/_favicon/`), so no network request is made to display icons. |
 | `<all_urls>` (optional host permission) | "Read and change all your data on all websites", shown only when requested | Requested at runtime, only after the user clicks to allow it, to fetch the page the user is saving as a shortcut and read its `<title>` and description meta tags for the card. The fetch is a single GET with `credentials: 'omit'`, reads at most the first 512 KB, stops at `</head>`, and parses with `DOMParser` so no page script runs. No content scripts are injected and no page the user browses is read or modified. The extension works fully without it. Shortcut URLs differ for every user, so the hosts cannot be listed in advance. |
 | `chrome_url_overrides.newtab` | Replaces the new tab page | Core function: the extension is a new tab page. |
@@ -183,6 +183,7 @@ The same text is shown inside the extension at `settings.html#privacy` (source: 
 
 | Version | Date | Changes |
 |---|---|---|
+| 0.11.0 | 2026-11-27 | Show a section on all devices, this device only, or chosen devices. Devices list in Settings to rename or forget computers, and to show hidden sections here too. No new permissions. |
 | 0.10.0 | 2026-11-27 | First store submission. A section too big to sync is caught and explained instead of silently not saving; imports report real failures and only accept web and Chrome links; a new computer no longer writes a default layout over incoming sync data; card details are retried after network failures; readable dark-theme buttons; Move left/right on cards and a Save menu on open tabs for keyboard users. |
 | 0.9.1 | 2026-11-27 | Feedback form posts a prefilled GitHub issue. Public privacy policy, homepage link, full store listing. |
 | 0.8.0 | 2026-11-27 | Settings: Help (FAQ), Feedback form, About with version, Privacy Policy, Terms of Service. New store description. |

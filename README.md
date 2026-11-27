@@ -8,7 +8,7 @@ No account, no ads, no tracking, no servers.
 
 ## Features
 
-- **Sections of cards.** Add, rename, reorder, color and collapse sections. Mark one "This device only" to keep it off sync.
+- **Sections of cards.** Add, rename, reorder, color and collapse sections. Show each one on all your devices, this device only (kept off sync), or the computers you choose.
 - **Rich cards.** Each card shows the site's icon, title, description and domain. Give any card a friendly name.
 - **Open tabs panel.** Every window and tab, updated live. Click to switch, close from the list, see which tabs are already saved.
 - **Drag to save.** Drop a tab, or a whole window, into a section. Or click + to type an address, or paste a link anywhere.

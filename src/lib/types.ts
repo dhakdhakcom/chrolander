@@ -14,6 +14,11 @@ export interface Panel {
   color?: string;
   /** Kept on this device only (chrome.storage.local), never synced. */
   local?: boolean;
+  /**
+   * Synced, but shown only on these devices (ids from the device registry).
+   * Absent = every device. Ignored when `local` is set.
+   */
+  devices?: string[];
 }
 
 export interface Layout {

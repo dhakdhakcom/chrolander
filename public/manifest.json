@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chrolander",
   "short_name": "Chrolander",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Turn your new tab into sections of shortcut cards. Drag open tabs in to save them, and keep your layout in sync across computers.",
   "chrome_url_overrides": {
     "newtab": "newtab.html"

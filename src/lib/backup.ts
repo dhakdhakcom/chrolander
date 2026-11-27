@@ -46,6 +46,7 @@ export function parseBackup(text: string): { layout: Layout; settings?: Settings
   const panels = d.layout.panels.map((p): Panel => ({
     ...(isPanelColor(p?.color) ? { color: p.color } : {}),
     ...(p?.local === true ? { local: true } : {}),
+    ...(p?.local !== true && Array.isArray(p?.devices) && p.devices.some(isValidId) ? { devices: p.devices.filter(isValidId) } : {}),
     id: uid(p?.id),
     title: String(p?.title ?? 'Panel').slice(0, 100) || 'Panel',
     collapsed: p?.collapsed === true,

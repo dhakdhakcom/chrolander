@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { downloadJson, makeBackup, parseBackup } from '../lib/backup';
-  import { layoutStore } from '../lib/layout.svelte';
+  import { layoutStore, shownHere } from '../lib/layout.svelte';
+  import { deviceStore, lastSeenText, MAX_DEVICE_NAME } from '../lib/devices.svelte';
   import { settingsStore, type Settings } from '../lib/settings.svelte';
   import type { Layout } from '../lib/types';
   import Logo from '../newtab/Logo.svelte';
@@ -33,6 +34,7 @@
   const version = extensionVersion();
   const nav = [
     { id: 'general', label: 'General' },
+    { id: 'devices', label: 'Devices' },
     { id: 'backup', label: 'Backup' },
     { id: 'help', label: 'Help' },
     { id: 'feedback', label: 'Feedback' },
@@ -89,6 +91,18 @@
     settingsStore.update(undoLayout.settings);
     undoLayout = null;
     status = { text: 'Import undone. Your previous layout is back.' };
+  }
+
+  const hiddenHere = $derived(layoutStore.layout.panels.filter((p) => !shownHere(p)));
+
+  function renameDevice(id: string, el: HTMLInputElement) {
+    deviceStore.rename(id, el.value);
+    el.value = deviceStore.get(id)?.name ?? el.value;
+  }
+
+  function showHereToo(panelId: string) {
+    const p = layoutStore.panel(panelId);
+    if (p?.devices) void layoutStore.setVisibility(panelId, { kind: 'some', devices: [...p.devices, deviceStore.thisId] });
   }
 
   type Opt<T> = { value: T; label: string };
@@ -175,6 +189,56 @@
       />
     </div>
   </section>
+
+  <h2 id="devices" class="mt-10 mb-1 scroll-mt-6 text-base font-semibold">Devices</h2>
+  <p class="mb-4 text-sm text-[var(--muted)]">
+    Computers where Chrolander has opened with this Chrome profile. Use a section’s <strong>Show on devices…</strong> menu item to choose
+    where it appears. Names sync to your other devices through Chrome sync.
+  </p>
+  <ul class="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+    {#each deviceStore.sorted as d (d.id)}
+      <li class="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
+        <input
+          class="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 font-medium outline-none hover:border-[var(--border)] focus:border-[var(--accent)]"
+          value={d.name}
+          maxlength={MAX_DEVICE_NAME}
+          aria-label="Name of {d.name}"
+          onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          onblur={(e) => renameDevice(d.id, e.currentTarget)}
+        />
+        {#if d.id === deviceStore.thisId}
+          <span class="rounded-full bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] px-2 py-0.5 text-xs font-medium text-[var(--accent)]">This device</span>
+        {/if}
+        <span class="text-xs text-[var(--muted)]">{lastSeenText(d)}</span>
+        {#if d.id !== deviceStore.thisId}
+          <button
+            type="button"
+            class="rounded-md px-2 py-1 text-xs font-medium text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+            title="Remove from the list. It comes back if Chrolander opens on it again."
+            onclick={() => deviceStore.forget(d.id)}>Forget</button
+          >
+        {/if}
+      </li>
+    {/each}
+  </ul>
+  {#if hiddenHere.length}
+    <h3 class="mt-5 mb-2 text-sm font-semibold">Hidden on this device</h3>
+    <ul class="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+      {#each hiddenHere as p (p.id)}
+        <li class="flex items-center gap-3 px-4 py-3 text-sm">
+          <span class="min-w-0 flex-1">
+            <span class="block truncate font-medium">{p.title}</span>
+            <span class="text-xs text-[var(--muted)]">Shown on {(p.devices ?? []).map((id) => deviceStore.label(id)).join(', ')}</span>
+          </span>
+          <button
+            type="button"
+            class="shrink-0 rounded-md border border-[var(--border)] px-2.5 py-1 text-xs font-medium hover:bg-[var(--surface-2)]"
+            onclick={() => showHereToo(p.id)}>Show here too</button
+          >
+        </li>
+      {/each}
+    </ul>
+  {/if}
 
   <h2 id="backup" class="mt-10 mb-1 scroll-mt-6 text-base font-semibold">Backup</h2>
   <p class="mb-4 text-sm text-[var(--muted)]">

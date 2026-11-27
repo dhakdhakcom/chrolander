@@ -2,6 +2,7 @@ import { defaultLayout, loadLayout, markSaved, onLayoutChanged, saveLayout, Sect
 import type { PanelColor } from './colors';
 import type { Card, Layout, Panel } from './types';
 import { trashStore, type TrashEntry } from './trash.svelte';
+import { deviceStore } from './devices.svelte';
 import { hostname, newId, normalizeUrl } from './url';
 
 export interface Toast {
@@ -16,6 +17,25 @@ const TOAST_MS = 6000;
 /** Above this many cards, "Open all" asks before opening. */
 const OPEN_ALL_CONFIRM = 10;
 
+/** Who sees a section: every device, this one only (never synced), or a chosen set. */
+export type Visibility = { kind: 'all' } | { kind: 'local' } | { kind: 'some'; devices: string[] };
+
+export function visibilityOf(p: Panel): Visibility {
+  if (p.local) return { kind: 'local' };
+  if (p.devices?.length) return { kind: 'some', devices: p.devices };
+  return { kind: 'all' };
+}
+
+/** Whether a section shows on this device. */
+export function shownHere(p: Panel): boolean {
+  return !!p.local || !p.devices?.length || p.devices.includes(deviceStore.thisId);
+}
+
+/** "A", "A and B", "A, B and C". */
+function listNames(names: string[]): string {
+  return names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
 class LayoutStore {
   layout = $state<Layout>({ panels: [] });
   ready = $state(false);
@@ -28,9 +48,16 @@ class LayoutStore {
   #toastTimer = 0;
   #highlightTimer = 0;
 
-  /** Normalised URLs of every saved card, for the open-tabs "saved" marker. */
+  /**
+   * Sections shown on this device. Sections chosen for other devices stay in `layout`
+   * (so they keep syncing and keep their place) but aren't drawn here.
+   */
+  visiblePanels = $derived(this.layout.panels.filter(shownHere));
+  hiddenCount = $derived(this.layout.panels.length - this.visiblePanels.length);
+
+  /** Normalised URLs of every card shown here, for the open-tabs "saved" marker. */
   savedUrls = $derived(
-    new Set(this.layout.panels.flatMap((p) => p.cards.map((c) => normalizeUrl(c.url)))),
+    new Set(this.visiblePanels.flatMap((p) => p.cards.map((c) => normalizeUrl(c.url)))),
   );
 
   /** The layout as last loaded or saved, to roll back to when a save is refused. */
@@ -39,6 +66,7 @@ class LayoutStore {
   #chain: Promise<void> = Promise.resolve();
 
   async init(): Promise<void> {
+    await deviceStore.init();
     const loaded = await loadLayout();
     if (loaded) {
       this.layout = loaded;
@@ -93,6 +121,13 @@ class LayoutStore {
   /** Replace the whole layout (import). Returns the previous layout; rejects if it can't be saved. */
   async replace(layout: Layout): Promise<Layout> {
     const before = $state.snapshot(this.layout) as Layout;
+    // A backup from another profile names devices that aren't here: show those sections everywhere.
+    for (const p of layout.panels) {
+      if (!p.devices) continue;
+      const known = p.devices.filter((id) => deviceStore.get(id));
+      if (known.length) p.devices = known;
+      else delete p.devices;
+    }
     this.layout = layout;
     await this.saveNow();
     return before;
@@ -168,19 +203,46 @@ class LayoutStore {
     this.save();
   }
 
-  /** Keep a panel on this device only (local storage), or sync it again. */
-  async setLocal(panelId: string, local: boolean): Promise<void> {
+  /**
+   * Choose where a section shows. "local" keeps it in this device's storage only; "some"
+   * syncs it everywhere but draws it only on the chosen devices.
+   */
+  async setVisibility(panelId: string, vis: Visibility): Promise<void> {
     const p = this.panel(panelId);
-    if (!p || !!p.local === local) return;
-    if (local) p.local = true;
-    else delete p.local;
+    if (!p) return;
+    const devices = vis.kind === 'some' ? [...new Set(vis.devices)].filter((id) => deviceStore.get(id)) : [];
+    if (vis.kind === 'some' && !devices.length) return;
+    const before = { local: p.local, devices: p.devices ? [...p.devices] : undefined };
+    const wasLocal = !!p.local;
+    delete p.local;
+    delete p.devices;
+    if (vis.kind === 'local') p.local = true;
+    if (vis.kind === 'some') p.devices = devices;
+    if (wasLocal === !!p.local && JSON.stringify(before.devices ?? []) === JSON.stringify(p.devices ?? [])) return;
     try {
       await this.saveNow();
     } catch (err) {
-      this.showToast(local ? `Couldn’t keep “${p.title}” on this device. ${this.saveErrorMessage(err)}` : `“${p.title}” stays on this device. ${this.saveErrorMessage(err)}`);
+      this.showToast(`Couldn’t change where “${p.title}” shows. ${this.saveErrorMessage(err)}`);
       return;
     }
-    this.showToast(local ? `“${p.title}” is now kept on this device only` : `“${p.title}” now syncs to your other devices`);
+    const title = p.title;
+    if (vis.kind === 'local') return this.showToast(`“${title}” is now kept on this device only`);
+    if (vis.kind === 'all') return this.showToast(`“${title}” now shows on all your devices`);
+    const names = devices.map((id) => deviceStore.get(id)!.name);
+    if (devices.includes(deviceStore.thisId)) {
+      return this.showToast(devices.length === 1 ? `“${title}” now shows on this device only, and still syncs` : `“${title}” now shows on ${listNames(names)}`);
+    }
+    // It just disappeared from this page: say where it went, and offer a way back.
+    this.showToast(`“${title}” is hidden here. It shows on ${listNames(names)}.`, () => {
+      this.dismissToast();
+      const q = this.panel(panelId);
+      if (!q) return;
+      delete q.local;
+      delete q.devices;
+      if (before.local) q.local = true;
+      if (before.devices) q.devices = before.devices;
+      this.save();
+    });
   }
 
   /** Open every card in a panel in background tabs. Asks first when there are many. */
@@ -414,8 +476,16 @@ class LayoutStore {
     this.flash(card.id);
   }
 
-  movePanel(panelId: string, index: number): void {
+  /** Move a section to before `index` in the sections shown here (index = length: the end). */
+  movePanel(panelId: string, visibleIndex: number): void {
     const panels = this.layout.panels;
+    const shown = this.visiblePanels;
+    const index =
+      visibleIndex < shown.length
+        ? panels.findIndex((p) => p.id === shown[visibleIndex].id)
+        : shown.length
+          ? panels.findIndex((p) => p.id === shown[shown.length - 1].id) + 1
+          : panels.length;
     const from = panels.findIndex((p) => p.id === panelId);
     if (from < 0 || index === from || index === from + 1) return;
     const [p] = panels.splice(from, 1);

@@ -97,3 +97,23 @@ drag into a panel to make a card. Built to be light and fast, and ready for the 
   - **Privacy Policy** (`settings.html#privacy`) and **Terms of Service** (`#terms`), matching what
     the extension actually reads and stores.
 - Manifest description rewritten for the Chrome Web Store; listing copy in `CHROMEWEBSTORE.md`.
+
+## v0.11 additions
+
+- **Show on devices…** replaces the "This device only" checkbox in the section menu. A dialog offers
+  *All your devices*, *This device only* (unchanged: `chrome.storage.local`, never synced) and
+  *Chosen devices* (synced as usual, with `v: [deviceId]` in the compact panel; drawn only on those
+  devices). At least one device must be ticked. Chosen sections carry a two-screen icon after the title.
+- **Device registry** (`src/lib/devices.svelte.ts`). Chrome gives extensions no device list, and the
+  `sessions` permission was avoided. Each install makes a random id (`chrome.storage.local` key `D`)
+  and syncs `d:<id> = { n: name, t: last-seen day }`, one key per device so concurrent writes don't
+  clash. The default name comes from the OS ("Windows PC", "Mac", and so on, numbered if taken);
+  last-seen is refreshed at most once a day. Forgetting a device removes its key; it registers
+  again when it next opens Chrolander, or at once if it is open at the time.
+- Sections hidden on this device stay in `layout.panels` so they keep syncing and keep their order;
+  the page draws `layoutStore.visiblePanels`, and `movePanel` takes an index into that list.
+  The new tab page links "N sections are hidden on this device" to Settings.
+- **Settings > Devices**: rename devices inline, forget others, and a "Hidden on this device"
+  list with *Show here too*.
+- Importing a backup keeps chosen devices that exist in this profile; a section whose devices are
+  all unknown shows everywhere.

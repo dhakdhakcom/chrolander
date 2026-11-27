@@ -22,7 +22,7 @@
   }
 
   const saveItems = (tab: TabInfo): MenuItem[] =>
-    layoutStore.layout.panels.map((p) => ({ label: `Save to ${p.title}`, icon: 'plus', action: () => saveTo(tab, p.id) }));
+    layoutStore.visiblePanels.map((p) => ({ label: `Save to ${p.title}`, icon: 'plus', action: () => saveTo(tab, p.id) }));
 </script>
 
 <aside
@@ -81,7 +81,7 @@
                 <span class="sr-only">(saved)</span>
               {/if}
             </button>
-            {#if isAllowedUrl(tab.url) && layoutStore.layout.panels.length}
+            {#if isAllowedUrl(tab.url) && layoutStore.visiblePanels.length}
               <div class="absolute top-1/2 right-7 hidden -translate-y-1/2 group-focus-within:block group-hover:block has-[:popover-open]:block">
                 <Menu id="tab-{tab.id}" label="Save {tab.title} as a shortcut" items={saveItems(tab)} />
               </div>

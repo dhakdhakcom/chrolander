@@ -56,16 +56,31 @@
   {#snippet a4()}
     <p>
       Yes, when you are signed in to Chrome with sync turned on. Your sections, shortcuts, friendly names, colors and settings follow you to
-      your other computers. Sections marked <strong>This device only</strong> (in the section's menu) stay on the computer where you made them.
+      your other computers. To choose where a section appears, open its <strong>⋯</strong> menu and pick <strong>Show on devices…</strong>: all
+      your devices, this device only (never synced), or the computers you tick.
     </p>
     <p>Card descriptions are fetched again on each computer, so they can take a moment to appear the first time.</p>
   {/snippet}
   {@render q('Do my sections sync between computers?', a4)}
 
+  {#snippet a4b()}
+    <p>
+      Yes. In the section's <strong>⋯</strong> menu choose <strong>Show on devices…</strong>, then <strong>Chosen devices</strong>, and tick
+      the computers you want. Each computer appears in the list once Chrolander has opened on it, with a name like "Windows PC" that you can
+      change under <strong>Devices</strong> in Settings.
+    </p>
+    <p>
+      A section shown on chosen devices still syncs everywhere, so it uses sync space on every computer. The Devices list in Settings
+      shows sections hidden on the current computer, with a button to show them there too. Reinstalling Chrolander or using a new Chrome
+      profile counts as a new device; forget the old one in Settings.
+    </p>
+  {/snippet}
+  {@render q('Can I show a section on only some of my computers?', a4b)}
+
   {#snippet a5()}
     <p>
       Chrome gives each extension about 100 KB of sync space, which is roughly a few hundred shortcuts. If it fills up, export a backup below,
-      then mark large sections as <strong>This device only</strong> so they no longer count against the limit.
+      then set large sections to <strong>This device only</strong> (in <strong>Show on devices…</strong>) so they no longer count against the limit.
     </p>
   {/snippet}
   {@render q('Chrome says sync storage is full. What now?', a5)}
