@@ -132,7 +132,7 @@
   }}
 >
   {#if isOpen}
-  {#each items as item, n (item.label)}
+  {#each items as item, n (`${n}:${item.label}`)}
     {#if item.submenu}
       {@const key = `s${n}`}
       <button
@@ -159,7 +159,7 @@
         style="position-anchor: --sub-{id}-{key}"
         onkeydown={(e) => onSubKeydown(e, key)}
       >
-        {#each item.submenu as sub (sub.label)}
+        {#each item.submenu as sub, m (`${m}:${sub.label}`)}
           <button
             type="button"
             role="menuitemradio"
@@ -183,7 +183,7 @@
         onclick={() => run(item)}
         >{@render lead(item)}<span class="flex-1 truncate">{item.label}</span>{#if item.checked !== undefined}<span
             class="flex size-4 shrink-0 items-center justify-center rounded border {item.checked
-              ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+              ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--on-accent)]'
               : 'border-[var(--muted)]'}"
             aria-hidden="true">{#if item.checked}<Icon name="check" class="size-3" />{/if}</span
           >{/if}</button

@@ -1,6 +1,6 @@
 {
   "name": "chrolander",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "description": "Turn your new tab into sections of shortcut cards. Drag open tabs in to save them, and keep your layout in sync across computers.",

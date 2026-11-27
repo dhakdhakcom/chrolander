@@ -95,7 +95,7 @@
         <Icon name="trash" class="size-[18px]" />
         {#if trashStore.entries.length}
           <span
-            class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-[var(--accent)] px-1 text-center text-[10px] leading-4 font-semibold text-white"
+            class="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-[var(--accent)] px-1 text-center text-[10px] leading-4 font-semibold text-[var(--on-accent)]"
             aria-hidden="true">{trashStore.entries.length > 99 ? '99+' : trashStore.entries.length}</span
           >
         {/if}

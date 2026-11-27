@@ -2,7 +2,7 @@
   import { dnd, insertionIndex } from '../lib/dnd.svelte';
   import { layoutStore } from '../lib/layout.svelte';
   import { metaStore } from '../lib/meta.svelte';
-  import { parseUserUrl } from '../lib/url';
+  import { isAllowedUrl, parseUserUrl } from '../lib/url';
   import type { Panel } from '../lib/types';
   import { ui } from '../lib/ui.svelte';
   import CardView from './CardView.svelte';
@@ -64,6 +64,10 @@
     }
     const url = item?.kind === 'tab' ? item.url : droppedUrl(e.dataTransfer);
     if (!url) return;
+    if (!isAllowedUrl(url)) {
+      layoutStore.showToast('This kind of page can’t be saved as a shortcut.');
+      return;
+    }
     const { added } = layoutStore.addCard(panel.id, url, undefined, i);
     if (!added) layoutStore.showToast(`Already in ${panel.title}`);
     else if (item?.kind === 'tab' && item.title !== url) metaStore.set(url, { title: item.title }, { onlyIfMissing: true });

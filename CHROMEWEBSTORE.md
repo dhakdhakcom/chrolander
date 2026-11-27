@@ -1,9 +1,33 @@
 # Chrome Web Store listing: Chrolander
 
-Last updated: 27 November 2026 · Version 0.9.1
+Last updated: 27 November 2026 · Version 0.10.0
 
 Copy-paste source for the Chrome Developer Dashboard. Keep it in step with `public/manifest.json` and [PRIVACY.md](PRIVACY.md).
 This file is not shipped in the extension: the upload ZIP contains only the built `dist` folder (see [README.md](README.md#release)).
+
+## How to submit, step by step
+
+1. **Developer account (one time).** Go to <https://chrome.google.com/webstore/devconsole>, sign in with the Google account
+   that will own the listing, accept the developer agreement, and pay the one-time US$5 registration fee. On the **Account**
+   tab, set the publisher name (for example "dhakdhakcom") and verify the contact email. The email is shown publicly on the
+   listing, so pick one you are happy to share. Turning on 2-Step Verification for that Google account is required to publish.
+2. **Build the ZIP.** Run `npm run check` and `npm run build`, then zip the contents of `dist` (see [README.md](README.md#release)).
+   The ZIP for this version is `chrolander-0.10.0.zip`.
+3. **Create the item.** In the dashboard click **New item** and upload the ZIP. The dashboard reads the name, version,
+   description and icon from the manifest.
+4. **Store listing tab.** Paste the summary and the detailed description from the section below. Set the category and
+   language, upload the 128×128 icon and at least one 1280×800 screenshot, and fill in the homepage and support URLs.
+5. **Privacy practices tab.** Paste the single purpose, one justification per permission, answer **No** to remote code, tick
+   no data types, tick the three certifications, and paste the privacy policy URL. All of it is in the section below.
+6. **Distribution tab.** Choose Public, all regions and Free.
+7. **Submit for review.** Click **Submit for review**. Leave "publish automatically after approval" on, unless you want to
+   press Publish yourself. Review usually takes from a day to a week. Because of the `tabs` permission and the optional
+   all-sites access it may take longer, and the justifications below are what the reviewer reads.
+8. **If it is rejected.** The email names the policy and the part of the listing involved. Fix it, bump the version, upload
+   the new ZIP and resubmit. Reviewers most often ask to narrow host permissions. The answer is in the `<all_urls>` row below:
+   it is optional, asked for at runtime, and the URLs differ for every user.
+9. **Later updates.** Bump the version, rebuild, zip, and on the item's **Package** tab click **Upload new package**, then
+   submit for review again.
 
 ## Store listing tab
 
@@ -37,7 +61,7 @@ FEATURES
 • Syncs across computers: your sections and settings follow you through Chrome sync. Mark a section "This device only" to keep it on one computer.
 • Make it yours: light, dark or system theme, compact or comfortable cards, one to four columns, and open cards in the foreground or background.
 • Safe edits: deletes happen instantly with an Undo button, and deleted cards and sections wait in the Trash for 30 days. Export and import your layout as a backup file.
-• Keyboard friendly: every drag has a menu alternative (Move to, Move up, Move down).
+• Keyboard friendly: every drag has a menu alternative (Move left, Move right, Move to another section, Save an open tab to a section).
 • Fast and light: the page appears instantly and the whole extension is small.
 
 HOW TO USE
@@ -159,7 +183,8 @@ The same text is shown inside the extension at `settings.html#privacy` (source: 
 
 | Version | Date | Changes |
 |---|---|---|
-| 0.9.1 | 2026-11-27 | First store submission. Feedback form posts a prefilled GitHub issue. Public privacy policy, homepage link, full store listing. |
+| 0.10.0 | 2026-11-27 | First store submission. A section too big to sync is caught and explained instead of silently not saving; imports report real failures and only accept web and Chrome links; a new computer no longer writes a default layout over incoming sync data; card details are retried after network failures; readable dark-theme buttons; Move left/right on cards and a Save menu on open tabs for keyboard users. |
+| 0.9.1 | 2026-11-27 | Feedback form posts a prefilled GitHub issue. Public privacy policy, homepage link, full store listing. |
 | 0.8.0 | 2026-11-27 | Settings: Help (FAQ), Feedback form, About with version, Privacy Policy, Terms of Service. New store description. |
 | 0.7.0 | 2026-11-27 | Open all, section colors, "This device only" sections, drag a whole window. |
 | 0.6.0 | 2026-11-27 | New logo, equal-size cards, menu icons. |

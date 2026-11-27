@@ -1,4 +1,4 @@
-import { fetchMeta, hasSiteAccess, requestSiteAccess } from './fetchMeta';
+import { fetchMeta, hasSiteAccess, requestSiteAccess, TransientFetchError } from './fetchMeta';
 import { normalizeUrl } from './url';
 
 /** Per-machine card details, cached in chrome.storage.local under `m:<normalised url>`. */
@@ -7,12 +7,15 @@ export interface CardMeta {
   description?: string;
   /** When the details were last fetched from the site (ms since epoch). */
   fetchedAt?: number;
+  /** After a failure that may pass (offline, timeout), don't try again before this time. 0 = no wait. */
+  retryAfter?: number;
 }
 
 const PREFIX = 'm:';
 /** Local flag: the user said "Not now" to site access. */
 const DECLINED_KEY = 'siteAccessDeclined';
 const CONCURRENCY = 3;
+const RETRY_MS = 60 * 60 * 1000;
 
 class MetaStore {
   byUrl = $state<Record<string, CardMeta>>({});
@@ -72,7 +75,11 @@ class MetaStore {
   fetch(url: string, force = false): void {
     if (!this.siteAccess) return;
     const key = normalizeUrl(url);
-    if (this.loading[key] || (!force && this.byUrl[key]?.fetchedAt)) return;
+    const known = this.byUrl[key];
+    // Versions before 0.10 stored every failure as an empty result: give those one more try.
+    const oldFailure = !!known?.fetchedAt && !known.title && !known.description && known.retryAfter === undefined;
+    const done = !!known?.fetchedAt && !oldFailure;
+    if (this.loading[key] || (!force && (done || (known?.retryAfter ?? 0) > Date.now()))) return;
     if (this.#queue.some((q) => normalizeUrl(q.url) === key)) return;
     this.#queue.push({ url, force });
     this.loading[key] = true;
@@ -89,10 +96,14 @@ class MetaStore {
       const { url } = this.#queue.shift()!;
       this.#running++;
       void fetchMeta(url)
-        .then((meta) => {
-          // Remember the attempt even on failure so we don't retry on every new tab.
-          this.set(url, meta ?? { fetchedAt: Date.now() });
-        })
+        .then(
+          // Remember a permanent failure too, so we don't retry on every new tab.
+          (meta) => this.set(url, { ...(meta ?? { fetchedAt: Date.now() }), retryAfter: 0 }),
+          (err) => {
+            // Offline, timeout or server error: try again on a new tab in an hour.
+            if (err instanceof TransientFetchError) this.set(url, { retryAfter: Date.now() + RETRY_MS });
+          },
+        )
         .finally(() => {
           delete this.loading[normalizeUrl(url)];
           this.#running--;

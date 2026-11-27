@@ -1,7 +1,7 @@
 import { sanitizeSettings, type Settings } from './settings.svelte';
 import { isPanelColor } from './colors';
 import type { Layout, Panel } from './types';
-import { newId } from './url';
+import { isAllowedUrl, isValidId, newId } from './url';
 
 export interface Backup {
   app: 'chrolander';
@@ -38,7 +38,7 @@ export function parseBackup(text: string): { layout: Layout; settings?: Settings
   }
   const seen = new Set<string>();
   const uid = (id: unknown) => {
-    let s = typeof id === 'string' && id ? id.slice(0, 16) : newId();
+    let s = isValidId(id) ? id : newId();
     while (seen.has(s)) s = newId();
     seen.add(s);
     return s;
@@ -50,7 +50,7 @@ export function parseBackup(text: string): { layout: Layout; settings?: Settings
     title: String(p?.title ?? 'Panel').slice(0, 100) || 'Panel',
     collapsed: p?.collapsed === true,
     cards: (Array.isArray(p?.cards) ? p.cards : [])
-      .filter((c) => c && typeof c.url === 'string' && /^[a-z][a-z0-9+.-]*:/i.test(c.url))
+      .filter((c) => c && typeof c.url === 'string' && isAllowedUrl(c.url))
       .map((c) => {
         const card: { id: string; url: string; name?: string } = { id: uid(c.id), url: c.url };
         if (typeof c.name === 'string' && c.name.trim()) card.name = c.name.trim().slice(0, 100);

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from 'svelte';
   import { dnd } from '../lib/dnd.svelte';
   import { layoutStore } from '../lib/layout.svelte';
   import { metaStore } from '../lib/meta.svelte';
@@ -29,9 +30,26 @@
     void chrome.tabs.create({ url: card.url, active: !background });
   }
 
+  const position = $derived.by(() => {
+    const cards = layoutStore.panel(panelId)?.cards ?? [];
+    return { index: cards.findIndex((c) => c.id === card.id), count: cards.length };
+  });
+
+  /** Keyboard alternative to dragging a card within its section. Keeps focus on the card. */
+  async function shift(by: -1 | 1) {
+    const { index } = position;
+    layoutStore.moveCard(card.id, panelId, by < 0 ? index - 1 : index + 2);
+    await tick();
+    document.querySelector<HTMLElement>(`[data-card-id="${card.id}"] a`)?.focus();
+  }
+
   const items = $derived<MenuItem[]>([
     { label: 'Edit', icon: 'edit', action: () => ui.openEdit(card.id, card.url, card.name ?? '') },
     { label: 'Refresh details', icon: 'refresh', action: () => void refresh() },
+    ...(position.index > 0 ? [{ label: 'Move left', icon: 'left' as const, action: () => void shift(-1) }] : []),
+    ...(position.index >= 0 && position.index < position.count - 1
+      ? [{ label: 'Move right', icon: 'right' as const, action: () => void shift(1) }]
+      : []),
     ...layoutStore.layout.panels
       .filter((p) => p.id !== panelId)
       .map((p): MenuItem => ({ label: `Move to ${p.title}`, icon: 'move', action: () => layoutStore.moveCard(card.id, p.id, p.cards.length) })),
@@ -43,6 +61,7 @@
   class="group relative rounded-lg border bg-[var(--surface-2)] {settingsStore.value.density === 'compact' ? 'h-12' : 'h-[4.75rem]'} transition-colors hover:border-[var(--accent)] {layoutStore.highlightId === card.id ? 'flash border-[var(--accent)]' : 'border-[var(--border)]'} {dragging ? 'opacity-40' : ''}"
   role="group"
   aria-label={label}
+  data-card-id={card.id}
   draggable="true"
   ondragstart={(e) => dnd.start(e, { kind: 'card', cardId: card.id }, card.url)}
   ondragend={() => dnd.end()}

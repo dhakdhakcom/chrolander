@@ -1,4 +1,4 @@
-import { defaultLayout, loadLayout, markSaved, onLayoutChanged, saveLayout } from './storage';
+import { defaultLayout, loadLayout, markSaved, onLayoutChanged, saveLayout, SectionTooBigError } from './storage';
 import type { PanelColor } from './colors';
 import type { Card, Layout, Panel } from './types';
 import { trashStore, type TrashEntry } from './trash.svelte';
@@ -33,41 +33,68 @@ class LayoutStore {
     new Set(this.layout.panels.flatMap((p) => p.cards.map((c) => normalizeUrl(c.url)))),
   );
 
+  /** The layout as last loaded or saved, to roll back to when a save is refused. */
+  #saved: Layout = { panels: [] };
+  /** Saves run one after another, so a rollback never undoes a later successful save. */
+  #chain: Promise<void> = Promise.resolve();
+
   async init(): Promise<void> {
     const loaded = await loadLayout();
     if (loaded) {
       this.layout = loaded;
+      this.#saved = structuredClone(loaded);
       markSaved(loaded);
     } else {
-      this.layout = defaultLayout();
-      await saveLayout(this.layout);
+      // Not saved until the first edit: on a second computer the synced layout may not
+      // have arrived yet, and writing a default now would compete with it.
+      this.#saved = defaultLayout();
+      this.layout = structuredClone(this.#saved);
     }
     this.ready = true;
     onLayoutChanged(async () => {
       const fresh = await loadLayout();
       if (fresh) {
         this.layout = fresh;
+        this.#saved = structuredClone(fresh);
         markSaved(fresh);
       }
     });
   }
 
-  save(): void {
-    saveLayout($state.snapshot(this.layout)).catch((err: unknown) => {
-      const quota = /quota/i.test(String(err));
-      this.showToast(
-        quota
-          ? 'Chrome sync storage is full. Export your layout from Settings as a backup.'
-          : 'Couldn’t save your changes. Try again.',
-      );
+  /** Save the current layout. Rejects (after rolling back) if Chrome refuses it. */
+  saveNow(): Promise<void> {
+    const snap = $state.snapshot(this.layout) as Layout;
+    const run = this.#chain.then(async () => {
+      try {
+        await saveLayout(snap);
+        this.#saved = snap;
+      } catch (err) {
+        this.layout = structuredClone(this.#saved);
+        throw err;
+      }
     });
+    this.#chain = run.catch(() => {});
+    return run;
   }
 
-  /** Replace the whole layout (import). Returns the previous layout for undo. */
-  replace(layout: Layout): Layout {
+  save(): void {
+    this.saveNow().catch((err: unknown) => this.showToast(`Change undone. ${this.saveErrorMessage(err)}`));
+  }
+
+  /** Why a save was refused, and what to do about it. */
+  saveErrorMessage(err: unknown): string {
+    if (err instanceof SectionTooBigError) {
+      return `“${err.panelTitle}” is too big to sync. Split it into two sections, or mark it “This device only”.`;
+    }
+    if (/quota/i.test(String(err))) return 'Chrome sync storage is full. Mark a big section “This device only”, or remove some shortcuts.';
+    return 'Couldn’t save to Chrome storage. Try again.';
+  }
+
+  /** Replace the whole layout (import). Returns the previous layout; rejects if it can't be saved. */
+  async replace(layout: Layout): Promise<Layout> {
     const before = $state.snapshot(this.layout) as Layout;
     this.layout = layout;
-    this.save();
+    await this.saveNow();
     return before;
   }
 
@@ -148,16 +175,9 @@ class LayoutStore {
     if (local) p.local = true;
     else delete p.local;
     try {
-      await saveLayout($state.snapshot(this.layout) as Layout);
+      await this.saveNow();
     } catch (err) {
-      // Most likely the sync quota: put it back where it was stored.
-      if (local) delete p.local;
-      else p.local = true;
-      this.showToast(
-        /quota/i.test(String(err))
-          ? 'Chrome sync storage is full, so this section stays on this device.'
-          : 'Couldn’t save your changes. Try again.',
-      );
+      this.showToast(local ? `Couldn’t keep “${p.title}” on this device. ${this.saveErrorMessage(err)}` : `“${p.title}” stays on this device. ${this.saveErrorMessage(err)}`);
       return;
     }
     this.showToast(local ? `“${p.title}” is now kept on this device only` : `“${p.title}” now syncs to your other devices`);

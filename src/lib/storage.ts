@@ -111,8 +111,26 @@ function serialise(layout: Layout): Map<string, string> {
   return next;
 }
 
+/** chrome.storage.sync.QUOTA_BYTES_PER_ITEM: key length plus JSON length, in bytes. */
+const MAX_ITEM_BYTES = 8192;
+const utf8 = new TextEncoder();
+
+/** A synced section is over Chrome's per-item limit, so nothing was saved. */
+export class SectionTooBigError extends Error {
+  constructor(public panelTitle: string) {
+    super('Section too big to sync');
+  }
+}
+
 export async function saveLayout(layout: Layout): Promise<void> {
   const next = serialise(layout);
+  // Check before writing: one oversized item makes Chrome reject the whole batch.
+  for (const [k, v] of next) {
+    if (k.startsWith(PANEL_PREFIX) && lastWritten.get(k) !== v && utf8.encode(k + v).length > MAX_ITEM_BYTES) {
+      const id = k.slice(PANEL_PREFIX.length);
+      throw new SectionTooBigError(layout.panels.find((p) => p.id === id)?.title ?? 'This section');
+    }
+  }
   const syncItems: Record<string, unknown> = {};
   let localItem: unknown;
   for (const [k, v] of next) {

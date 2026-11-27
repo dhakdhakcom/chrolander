@@ -100,7 +100,7 @@
 
   <div class="mt-4 flex flex-wrap items-center gap-2">
     {#if FEEDBACK_ISSUES_URL}
-      <button type="submit" class="rounded-md bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50" disabled={!ready}
+      <button type="submit" class="rounded-md bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-[var(--on-accent)] hover:opacity-90 disabled:opacity-50" disabled={!ready}
         >Post on GitHub</button
       >
     {/if}

@@ -25,7 +25,7 @@
       >
       <button
         type="button"
-        class="rounded-md bg-[var(--accent)] px-3 py-1.5 font-medium text-white hover:opacity-90"
+        class="rounded-md bg-[var(--accent)] px-3 py-1.5 font-medium text-[var(--on-accent)] hover:opacity-90"
         onclick={() => void metaStore.requestAccess()}>Allow</button
       >
     </div>

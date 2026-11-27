@@ -27,6 +27,22 @@ export function faviconUrl(pageUrl: string, size = 32): string {
   return u.toString();
 }
 
+const ALLOWED_PROTOCOLS = ['http:', 'https:', 'ftp:', 'file:', 'chrome:', 'chrome-extension:'];
+
+/** Whether a card may point at this URL: web pages and Chrome pages, never javascript:, data: or blob:. */
+export function isAllowedUrl(raw: string): boolean {
+  try {
+    return ALLOWED_PROTOCOLS.includes(new URL(raw).protocol);
+  } catch {
+    return false;
+  }
+}
+
+/** Ids made by newId(): safe to put in element ids and CSS names. */
+export function isValidId(id: unknown): id is string {
+  return typeof id === 'string' && /^[a-z0-9]{1,16}$/i.test(id);
+}
+
 export function newId(): string {
   // Short ids keep the synced layout compact.
   return Math.random().toString(36).slice(2, 10);
@@ -40,13 +56,7 @@ export function parseUserUrl(input: string): string | null {
   const s = input.trim();
   if (!s || /\s/.test(s)) return null;
   if (/^[a-z][a-z0-9+.-]*:/i.test(s) && !/^[^:/]+:\d+(\/|$)/.test(s)) {
-    try {
-      const u = new URL(s);
-      if (['http:', 'https:', 'ftp:', 'file:', 'chrome:', 'chrome-extension:'].includes(u.protocol)) return u.toString();
-    } catch {
-      /* fall through */
-    }
-    return null;
+    return isAllowedUrl(s) ? new URL(s).toString() : null;
   }
   const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(s);
   if (!local && !/^[^/]+\.[a-z]{2,}(:\d+)?(\/|$|\?|#)/i.test(s)) return null;

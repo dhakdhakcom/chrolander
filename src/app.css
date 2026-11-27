@@ -15,6 +15,8 @@
   --text: #1b1f24;
   --muted: #5d6673;
   --accent: #2f6fed;
+  /* Text on solid accent fills (buttons, badges): at least 4.5:1 in both themes. */
+  --on-accent: #ffffff;
 }
 :root.dark {
   --bg: #131518;
@@ -24,6 +26,7 @@
   --text: #e8eaee;
   --muted: #9aa3ae;
   --accent: #6b9bff;
+  --on-accent: #0b1220;
 }
 
 html,

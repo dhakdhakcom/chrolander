@@ -99,7 +99,7 @@
         class="rounded-md px-3 py-1.5 text-sm hover:bg-[var(--surface-2)]"
         onclick={() => ui.close()}>Cancel</button
       >
-      <button type="submit" class="rounded-md bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white hover:opacity-90"
+      <button type="submit" class="rounded-md bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-[var(--on-accent)] hover:opacity-90"
         >{dlg?.mode === 'edit' ? 'Save' : 'Add'}</button
       >
     </div>

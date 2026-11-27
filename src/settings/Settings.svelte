@@ -40,7 +40,7 @@
   ];
 
   const s = $derived(settingsStore.value);
-  let fileInput: HTMLInputElement;
+  let fileInput = $state<HTMLInputElement>();
   let status = $state<{ text: string; error?: boolean } | null>(null);
   let undoLayout = $state<{ layout: Layout; settings: Settings } | null>(null);
 
@@ -59,21 +59,33 @@
     const file = (e.currentTarget as HTMLInputElement).files?.[0];
     (e.currentTarget as HTMLInputElement).value = '';
     if (!file) return;
+    let parsed: ReturnType<typeof parseBackup>;
     try {
-      const { layout, settings } = parseBackup(await file.text());
+      parsed = parseBackup(await file.text());
+    } catch (err) {
+      status = { text: (err as Error).message, error: true };
+      return;
+    }
+    const { layout, settings } = parsed;
+    try {
       const prevSettings = $state.snapshot(s) as Settings;
-      const prevLayout = layoutStore.replace(layout);
+      const prevLayout = await layoutStore.replace(layout);
       if (settings) settingsStore.update(settings);
       undoLayout = { layout: prevLayout, settings: prevSettings };
       status = { text: `Imported ${counts(layout)}. Your previous layout was replaced.` };
     } catch (err) {
-      status = { text: (err as Error).message, error: true };
+      status = { text: `Nothing was imported. ${layoutStore.saveErrorMessage(err)}`, error: true };
     }
   }
 
-  function undoImport() {
+  async function undoImport() {
     if (!undoLayout) return;
-    layoutStore.replace(undoLayout.layout);
+    try {
+      await layoutStore.replace(undoLayout.layout);
+    } catch (err) {
+      status = { text: `Couldn’t undo the import. ${layoutStore.saveErrorMessage(err)}`, error: true };
+      return;
+    }
     settingsStore.update(undoLayout.settings);
     undoLayout = null;
     status = { text: 'Import undone. Your previous layout is back.' };
@@ -169,13 +181,13 @@
     Save your sections, shortcuts and settings to a file, or restore them from one. Importing replaces your current layout.
   </p>
   <div class="flex flex-wrap gap-2">
-    <button type="button" class="rounded-md bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-white hover:opacity-90" onclick={exportLayout}
+    <button type="button" class="rounded-md bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-[var(--on-accent)] hover:opacity-90" onclick={exportLayout}
       >Export to file</button
     >
     <button
       type="button"
       class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm font-medium hover:bg-[var(--surface-2)]"
-      onclick={() => fileInput.click()}>Import from file…</button
+      onclick={() => fileInput?.click()}>Import from file…</button
     >
     <input bind:this={fileInput} type="file" accept="application/json,.json" class="hidden" onchange={importFile} />
   </div>

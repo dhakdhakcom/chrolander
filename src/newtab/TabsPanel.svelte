@@ -2,10 +2,27 @@
   import { dnd } from '../lib/dnd.svelte';
   import { layoutStore } from '../lib/layout.svelte';
   import { tabsStore, type TabInfo } from '../lib/tabs.svelte';
-  import { faviconUrl, normalizeUrl } from '../lib/url';
+  import { metaStore } from '../lib/meta.svelte';
+  import { faviconUrl, isAllowedUrl, normalizeUrl } from '../lib/url';
+  import Menu, { type MenuItem } from './Menu.svelte';
 
   const total = $derived(tabsStore.groups.reduce((n, g) => n + g.tabs.length, 0));
   const isSaved = (t: TabInfo) => layoutStore.savedUrls.has(normalizeUrl(t.url));
+
+  /** Keyboard alternative to dragging a tab into a section. */
+  function saveTo(tab: TabInfo, panelId: string) {
+    const p = layoutStore.panel(panelId);
+    if (!p) return;
+    const { added } = layoutStore.addCard(panelId, tab.url);
+    if (!added) layoutStore.showToast(`Already in ${p.title}`);
+    else {
+      if (tab.title && tab.title !== tab.url) metaStore.set(tab.url, { title: tab.title }, { onlyIfMissing: true });
+      layoutStore.showToast(`Saved to ${p.title}`);
+    }
+  }
+
+  const saveItems = (tab: TabInfo): MenuItem[] =>
+    layoutStore.layout.panels.map((p) => ({ label: `Save to ${p.title}`, icon: 'plus', action: () => saveTo(tab, p.id) }));
 </script>
 
 <aside
@@ -53,7 +70,7 @@
           >
             <button
               type="button"
-              class="flex w-full items-center gap-2.5 rounded-md py-1.5 pr-8 pl-2 text-left hover:bg-[var(--surface-2)] {tab.active && group.current ? 'bg-[var(--surface-2)]' : ''}"
+              class="flex w-full items-center gap-2.5 rounded-md py-1.5 pr-14 pl-2 text-left hover:bg-[var(--surface-2)] {tab.active && group.current ? 'bg-[var(--surface-2)]' : ''}"
               title={tab.url}
               onclick={() => tabsStore.focus(tab)}
             >
@@ -64,6 +81,11 @@
                 <span class="sr-only">(saved)</span>
               {/if}
             </button>
+            {#if isAllowedUrl(tab.url) && layoutStore.layout.panels.length}
+              <div class="absolute top-1/2 right-7 hidden -translate-y-1/2 group-focus-within:block group-hover:block has-[:popover-open]:block">
+                <Menu id="tab-{tab.id}" label="Save {tab.title} as a shortcut" items={saveItems(tab)} />
+              </div>
+            {/if}
             <button
               type="button"
               class="absolute top-1/2 right-1 hidden size-6 -translate-y-1/2 items-center justify-center rounded text-[var(--muted)] group-focus-within:flex group-hover:flex hover:bg-[var(--border)] hover:text-[var(--text)]"

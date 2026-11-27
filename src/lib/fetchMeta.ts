@@ -58,23 +58,32 @@ export function parseMeta(html: string): Pick<CardMeta, 'title' | 'description'>
   };
 }
 
+/** The fetch failed for a reason that may pass (offline, timeout, server error): try again later. */
+export class TransientFetchError extends Error {}
+
 /**
  * Fetch a page's title and description. Returns null when the page can't be read
- * (no site access, not HTML, network error, timeout).
+ * for good (not HTML, 4xx, not http). Throws TransientFetchError when it may work later.
  */
 export async function fetchMeta(url: string): Promise<CardMeta | null> {
   if (!/^https?:/i.test(url)) return null;
+  let res: Response;
   try {
-    const res = await fetch(url, {
+    res = await fetch(url, {
       credentials: 'omit',
       redirect: 'follow',
       signal: AbortSignal.timeout(TIMEOUT_MS),
       headers: { Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5' },
     });
-    if (!res.ok || !/html/i.test(res.headers.get('content-type') ?? 'text/html')) return null;
+  } catch {
+    throw new TransientFetchError('Network error or timeout');
+  }
+  if (res.status >= 500 || res.status === 429 || res.status === 408) throw new TransientFetchError(`HTTP ${res.status}`);
+  if (!res.ok || !/html/i.test(res.headers.get('content-type') ?? 'text/html')) return null;
+  try {
     const { title, description } = parseMeta(await readHead(res));
     return { title, description, fetchedAt: Date.now() };
   } catch {
-    return null;
+    throw new TransientFetchError('Body read failed');
   }
 }
