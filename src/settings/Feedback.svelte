@@ -83,6 +83,7 @@
     class="{field} resize-y"
     placeholder={kind === 'Bug' ? 'What did you do, what did you expect, and what happened instead?' : 'Tell us what’s on your mind.'}
     bind:value={message}
+    maxlength="2000"
     required
   ></textarea>
 

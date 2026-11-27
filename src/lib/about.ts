@@ -6,7 +6,7 @@
  * the title and body filled in; the user submits it on GitHub. Leave empty to
  * offer "Copy message" only.
  */
-export const FEEDBACK_ISSUES_URL = '';
+export const FEEDBACK_ISSUES_URL = 'https://github.com/dhakdhakcom/chrolander/issues/new';
 
 export function feedbackIssueUrl(title: string, body: string): string | null {
   if (!FEEDBACK_ISSUES_URL) return null;
