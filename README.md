@@ -53,6 +53,8 @@ npm run build        # or: npm run dev   (rebuilds on every save)
    Compress-Archive -Path dist\* -DestinationPath chrolander-<version>.zip -Force
    ```
 
+   Use PowerShell 7 (`pwsh`). Windows PowerShell 5.1 writes `\` into ZIP paths, which the store rejects.
+
    ```sh
    (cd dist && zip -r ../chrolander-<version>.zip .)
    ```
