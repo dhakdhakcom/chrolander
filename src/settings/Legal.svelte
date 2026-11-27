@@ -30,6 +30,10 @@
       <li>
         <strong>The title and description of sites you save</strong>, only if you allow site access (see below).
       </li>
+      <li>
+        <strong>A link you paste</strong> onto the new tab page, at the moment you paste it, to turn it into a card. Chrolander never reads
+        your clipboard at any other time.
+      </li>
     </ul>
     <p>Chrolander does <strong>not</strong> read your browsing history, bookmarks, passwords, cookies, form data, or the content of pages you visit.</p>
 
@@ -61,6 +65,10 @@
       <li>
         <strong>Sections marked "This device only"</strong>, the card titles and descriptions fetched from sites, and small preferences (such
         as your theme, and whether you said "Not now" to site access). These stay in this browser on this computer and are never synced.
+      </li>
+      <li>
+        <strong>The Trash</strong>: cards and sections you delete are kept in this browser for 30 days so you can restore them, then removed
+        for good. You can empty the Trash at any time.
       </li>
       <li>
         <strong>Backup files</strong> you export are saved wherever you choose. Chrolander does not keep or upload them.
@@ -103,7 +111,11 @@
     </p>
 
     <h2>Contact</h2>
-    <p>Questions about privacy? Use the feedback form in Chrolander's settings and choose "A question".</p>
+    <p>
+      Questions about privacy? Use the feedback form in Chrolander's settings and choose "A question", or open an issue at
+      <a class="font-medium text-[var(--accent)] hover:underline" href="https://github.com/dhakdhakcom/chrolander/issues" target="_blank" rel="noreferrer">github.com/dhakdhakcom/chrolander/issues</a>.
+      Chrolander's source code is public at the same address, so you can check everything this policy says.
+    </p>
   {:else}
     <h1 class="text-xl font-semibold tracking-tight">Terms of Service</h1>
     <p class="text-[var(--muted)]">Last updated {LEGAL_UPDATED}</p>

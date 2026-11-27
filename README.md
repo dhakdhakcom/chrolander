@@ -1,14 +1,35 @@
 # Chrolander
 
-Chrolander turns Chrome's new tab page into a home for the sites you use most. Group shortcuts into
-collapsible, color-coded sections, see every open tab on the right, and drag a tab (or a whole window)
-into a section to save it as a card with the site's icon, title and description. Your layout syncs
-across computers through Chrome sync. No account, no ads, no tracking.
+Chrolander turns Chrome's new tab page into a home for the sites you use most. Group shortcuts into collapsible, color-coded
+sections, see every open tab on the right, and drag a tab (or a whole window) into a section to save it as a card with the site's
+icon, title and description. Your layout syncs across computers through Chrome sync.
 
-Store listing copy, permission justifications and privacy answers are in [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md).
-See [SPEC.md](SPEC.md) for the agreed design and build stages.
+No account, no ads, no tracking, no servers.
 
-## Try it
+## Features
+
+- **Sections of cards.** Add, rename, reorder, color and collapse sections. Mark one "This device only" to keep it off sync.
+- **Rich cards.** Each card shows the site's icon, title, description and domain. Give any card a friendly name.
+- **Open tabs panel.** Every window and tab, updated live. Click to switch, close from the list, see which tabs are already saved.
+- **Drag to save.** Drop a tab, or a whole window, into a section. Or click + to type an address, or paste a link anywhere.
+- **Safe edits.** Instant delete with Undo, a 30-day Trash, and export/import of your whole layout.
+- **Settings.** Theme, card density, columns, how cards open. Help, feedback, privacy policy and terms are built in.
+- **Keyboard friendly.** Every drag has a menu alternative.
+
+## Permissions, in plain language
+
+| Permission | Why Chrolander needs it |
+|---|---|
+| `tabs` | To list your open tabs in the right panel. Chrome words this as "Read your browsing history", but Chrolander only sees tabs that are open now, and never your past history. |
+| `storage` | To save your sections and settings, synced through Chrome if you use Chrome sync. |
+| `favicon` | To show site icons from Chrome's local cache, with no network request. |
+| All sites (optional) | Asked for only when you choose. Lets Chrolander read the title and description of a page you save, for its card. Requests omit your cookies and never run page scripts. |
+
+Full details: [PRIVACY.md](PRIVACY.md). Nothing is ever sent to the developer.
+
+## Install for development
+
+Needs Node.js 20 or later and Chrome 125 or later.
 
 ```sh
 npm install
@@ -21,15 +42,39 @@ npm run build        # or: npm run dev   (rebuilds on every save)
 
 `npm run check` type-checks the project.
 
-## Layout
+## Release
 
-- `public/manifest.json`: MV3 manifest (permissions: `tabs`, `storage`, `favicon`; optional all-sites access)
-- `src/lib/storage.ts`: compact synced layout (`o` = panel order, `p:<id>` = one panel per key)
-- `src/lib/layout.svelte.ts`, `src/lib/tabs.svelte.ts`: reactive stores
-- `src/lib/trash.svelte.ts`, `src/newtab/TrashDialog.svelte`: the Trash (deleted cards and sections, `chrome.storage.local` key `T`, 30 days)
-- `src/lib/meta.svelte.ts`, `src/lib/fetchMeta.ts`: card titles/descriptions (cached in `chrome.storage.local`)
-- `src/lib/settings.svelte.ts`, `src/lib/backup.ts`: synced settings, export/import
+1. Bump `version` in `public/manifest.json` and `package.json`, and add a row to the version history in
+   [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md).
+2. `npm run check` and `npm run build`.
+3. Zip the **contents** of `dist` so `manifest.json` sits at the root of the ZIP:
+
+   ```powershell
+   Compress-Archive -Path dist\* -DestinationPath chrolander-<version>.zip -Force
+   ```
+
+   ```sh
+   (cd dist && zip -r ../chrolander-<version>.zip .)
+   ```
+
+4. Upload the ZIP in the Chrome Developer Dashboard. Listing text, permission justifications and privacy answers are in
+   [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md).
+
+## Project layout
+
+- `public/manifest.json`: MV3 manifest
+- `newtab.html`, `settings.html`: the two extension pages (Vite entries)
+- `src/lib/storage.ts`: compact synced layout (`o` = panel order, `p:<id>` = one panel per key, to fit sync quotas)
+- `src/lib/layout.svelte.ts`, `src/lib/tabs.svelte.ts`: reactive stores for the layout and open tabs
+- `src/lib/trash.svelte.ts`, `src/newtab/TrashDialog.svelte`: the Trash (`chrome.storage.local` key `T`, 30 days)
+- `src/lib/meta.svelte.ts`, `src/lib/fetchMeta.ts`: card titles and descriptions (cached in `chrome.storage.local`)
+- `src/lib/settings.svelte.ts`, `src/lib/backup.ts`: synced settings, export and import
+- `src/lib/about.ts`: feedback destination (`FEEDBACK_ISSUES_URL`) and the policies' date
 - `src/newtab/`: the new tab page UI
-- `src/settings/`: the settings page (gear icon on the new tab page), with Help (FAQ), Feedback, About
-  (version from the manifest) and the Privacy Policy / Terms of Service at `settings.html#privacy` / `#terms`
-- `src/lib/about.ts`: feedback address (`FEEDBACK_EMAIL`, empty = copy-only) and the policies' date
+- `src/settings/`: the settings page, with Help, Feedback, About, and the Privacy Policy and Terms at `settings.html#privacy` / `#terms`
+
+[SPEC.md](SPEC.md) records the agreed design and build stages.
+
+## Feedback
+
+Use the Feedback form in Settings, or [open an issue](https://github.com/dhakdhakcom/chrolander/issues).

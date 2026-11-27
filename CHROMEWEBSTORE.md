@@ -1,97 +1,165 @@
 # Chrome Web Store listing: Chrolander
 
-Last updated: 27 November 2026 · Version 0.8.0
+Last updated: 27 November 2026 · Version 0.9.1
 
-Copy-paste source for the Chrome Developer Dashboard. Keep it in step with `public/manifest.json`.
-Not shipped in the extension ZIP (zip only the `dist` folder).
+Copy-paste source for the Chrome Developer Dashboard. Keep it in step with `public/manifest.json` and [PRIVACY.md](PRIVACY.md).
+This file is not shipped in the extension: the upload ZIP contains only the built `dist` folder (see [README.md](README.md#release)).
 
-## Name
+## Store listing tab
+
+### Name
 
 Chrolander
 
-## Summary (manifest `description`, max 132 characters)
+### Summary (manifest `description`, max 132 characters)
 
 Turn your new tab into sections of shortcut cards. Drag open tabs in to save them, and keep your layout in sync across computers.
 
-## Category
+### Category and language
 
-Productivity (Workflow & planning)
+- Category: **Productivity** (Workflow & planning)
+- Language: **English**
 
-## Detailed description (plain text, the store strips formatting)
+### Detailed description (plain text: the store strips formatting)
 
+```text
 Chrolander replaces Chrome's new tab page with a tidy home for the sites you use every day. Group your shortcuts into sections, see all your open tabs at a glance, and save any tab with a simple drag.
+
+No account. No ads. No tracking. No servers. Everything stays in your browser.
 
 FEATURES
 • Sections of shortcut cards: create as many as you like, rename them, reorder them, collapse the ones you don't need right now, and give each one a soft color.
 • Rich cards: every shortcut shows the site's icon, title, a one-line description and its domain. Give any card a friendly name of your own.
 • Your open tabs on the right: every window, grouped and updated live. Click to switch to a tab, or close it from the list. A dot marks tabs you've already saved.
 • Drag to save: drop a tab into a section to turn it into a card. Drop a whole window heading to save all of its tabs at once. The tabs stay open.
+• Add by hand or by paste: click + to type an address, or paste a link anywhere on the page.
 • Open all: open every card in a section in one click.
 • Syncs across computers: your sections and settings follow you through Chrome sync. Mark a section "This device only" to keep it on one computer.
 • Make it yours: light, dark or system theme, compact or comfortable cards, one to four columns, and open cards in the foreground or background.
-• Safe edits: deletes happen instantly with an Undo button, never a confirmation box. Export and import your layout as a backup file.
+• Safe edits: deletes happen instantly with an Undo button, and deleted cards and sections wait in the Trash for 30 days. Export and import your layout as a backup file.
 • Keyboard friendly: every drag has a menu alternative (Move to, Move up, Move down).
 • Fast and light: the page appears instantly and the whole extension is small.
 
 HOW TO USE
 1. Open a new tab. You start with one empty "Favorites" section.
-2. Drag a tab from the right into the section, or click + to type an address, or paste a link anywhere on the page.
+2. Drag a tab from the right into the section, click + to type an address, or paste a link anywhere on the page.
 3. Click a card to open the site. Right-click a card, or use its ⋯ menu, to rename, edit, refresh or delete it.
 4. Click the gear icon for settings, help, feedback and backups.
 
+WHAT CHROLANDER CAN SEE, AND WHY
+We'd rather explain every permission than ask you to trust a warning box.
+
+• "Read your browsing history". This is the wording Chrome uses for the "tabs" permission, which Chrolander needs to show your open tabs in the right panel. Chrolander reads only the tabs that are open right now (their title, address and icon) and only while a new tab page is open. It cannot see the history of sites you visited before, and it does not save your tabs anywhere unless you drag one into a section.
+
+• Storage. Your sections, cards, friendly names, colors and settings are saved in Chrome's own extension storage. If you use Chrome sync, Chrome copies them to your Google account so they appear on your other computers. The developer never sees them.
+
+• Site icons. Card and tab icons come from Chrome's local icon cache on your computer. No website is contacted to show an icon.
+
+• "Read and change all your data on all websites" (optional, and asked for separately). Chrome shows this wording for any extension that may contact any website. Chrolander uses it for one thing: when you save a shortcut, it downloads the start of that one page to read its title and description for the card. The request goes straight from your browser to that site, without your cookies, and the page's scripts never run. Chrolander never reads or changes the pages you browse. You can say no, or remove it later in Chrome's extension settings, and everything else still works: cards then use the tab's title and icon.
+
+• Clipboard. Chrolander has no clipboard permission. When you paste a link onto the new tab page, it reads only that paste, at that moment.
+
 PRIVACY
-Chrolander has no servers, no accounts, no analytics and no ads. It does not read your browsing history, bookmarks or passwords. Your layout is stored in your browser and, if you use Chrome sync, in your Google account. Full policy: [PRIVACY POLICY URL]
+Chrolander has no servers, no accounts, no analytics and no ads, and it loads no code from the internet. It does not read your browsing history, bookmarks, passwords, cookies or the pages you visit. Nothing you do in Chrolander is sent to the developer. The source code is public, so anyone can check this.
+Full privacy policy: https://github.com/dhakdhakcom/chrolander/blob/main/PRIVACY.md
 
-PERMISSIONS
-• "Read your browsing history": Chrome shows this wording for the tabs permission. Chrolander uses it only to list your currently open tabs on the new tab page. It does not read your history.
-• "Read and change all your data on all websites" (optional, asked for separately): lets Chrolander read the title and description of the sites you save, to show on cards. It never changes or runs anything on pages. You can say no and cards still work.
+SUPPORT AND FEEDBACK
+Open Settings and use the Feedback form: it opens a GitHub issue with your message filled in, and nothing is posted until you click Create. You can also go straight to https://github.com/dhakdhakcom/chrolander/issues
+Source code: https://github.com/dhakdhakcom/chrolander
+```
 
-SUPPORT
-Questions or ideas? Open Settings and use the Feedback form, or open an issue at [GITHUB ISSUES URL].
+### Graphic assets
 
-## Single purpose
+| Asset | Size | Status |
+|---|---|---|
+| Store icon | 128×128 PNG | `public/icons/128.png` |
+| Screenshots (1 required, up to 5) | 1280×800 or 640×400 | To do: light new tab page, dark new tab page, dragging a tab into a section, card edit dialog, settings page |
+| Small promo tile | 440×280 | To do (optional but recommended) |
+| Marquee promo tile | 1400×560 | Optional |
 
-Replaces the new tab page with a personal start page of shortcut cards, organised in sections, alongside a list of the user's open tabs that can be saved as shortcuts.
+### Additional fields
 
-## Permission justifications
+- Official URL / homepage: `https://github.com/dhakdhakcom/chrolander` (also the manifest `homepage_url`)
+- Support URL: `https://github.com/dhakdhakcom/chrolander/issues`
+- Mature content: **No**
 
-| Permission | Justification |
-|---|---|
-| `tabs` | The new tab page lists the user's open tabs (title, URL, icon) in a side panel so they can switch to, close, or drag a tab into a section to save it as a shortcut. Tabs are read only while the new tab page is open and are not stored unless the user saves one. |
-| `storage` | Saves the user's sections, shortcuts, friendly names, colors and settings in `chrome.storage.sync` so they appear on the user's other computers; caches fetched card titles/descriptions and device-only sections in `chrome.storage.local`. |
-| `favicon` | Shows each card's and tab's site icon from Chrome's local favicon cache, without any network request. |
-| `<all_urls>` (optional host permission, requested at runtime) | When the user adds a shortcut, the extension fetches that one page (without cookies, first 512 KB only, scripts never run) to read its `<title>` and description meta tags for the card. Requested only after a user action, and the extension works fully without it. URLs vary per user, so the host cannot be narrowed in advance. |
-| `chrome_url_overrides.newtab` | Core function: replaces the new tab page. |
+## Privacy practices tab
 
-Remote code: **No.** All JavaScript is bundled in the package.
+### Single purpose
 
-## Data use disclosure (dashboard "Privacy practices" tab)
+Replaces the new tab page with a personal start page of shortcut cards, organised in sections, alongside a list of the user's open
+tabs that can be saved as shortcuts.
 
-Chrolander does not collect data: nothing is transmitted to the developer.
-Recommended answers (the dashboard defines "collect" as data leaving the device to the developer or a third party):
+### Permission justifications
 
-- Personally identifiable info, health, financial, authentication, personal communications, location: **not collected**.
-- Web history: **not collected** (open tabs are shown locally, never sent anywhere).
-- User activity: **not collected**.
-- Website content: **not collected** (page title/description is read locally for the card and stored only in the browser).
+Paste each row's justification into the matching box.
 
-Certifications (all true): not sold to third parties; not used or transferred for purposes unrelated to the single purpose; not used for creditworthiness or lending.
+| Permission | What the user sees at install | Justification |
+|---|---|---|
+| `tabs` | "Read your browsing history" | The new tab page lists the user's currently open tabs (title, URL, favicon) in a side panel so they can switch to a tab, close it, or drag it into a section to save it as a shortcut card. It also marks open tabs that are already saved. Tabs are read only while the new tab page is open, are never transmitted, and are stored only when the user explicitly saves one as a card. The extension does not use the `history` API. |
+| `storage` | No warning | Saves the user's sections, shortcuts, friendly names, colors and settings in `chrome.storage.sync` so they appear on the user's other signed-in computers. Uses `chrome.storage.local` for device-only sections, the cache of fetched card titles and descriptions, the 30-day Trash of deleted items, and small local preferences. Nothing is sent to the developer. |
+| `favicon` | No warning | Shows each card's and each open tab's site icon from Chrome's local favicon cache (`chrome-extension://<id>/_favicon/`), so no network request is made to display icons. |
+| `<all_urls>` (optional host permission) | "Read and change all your data on all websites", shown only when requested | Requested at runtime, only after the user clicks to allow it, to fetch the page the user is saving as a shortcut and read its `<title>` and description meta tags for the card. The fetch is a single GET with `credentials: 'omit'`, reads at most the first 512 KB, stops at `</head>`, and parses with `DOMParser` so no page script runs. No content scripts are injected and no page the user browses is read or modified. The extension works fully without it. Shortcut URLs differ for every user, so the hosts cannot be listed in advance. |
+| `chrome_url_overrides.newtab` | Replaces the new tab page | Core function: the extension is a new tab page. |
 
-Privacy policy URL: **needs hosting.** The full text lives in the extension at `settings.html#privacy` (source: `src/settings/Legal.svelte`). Publish the same text at a public URL (for example GitHub Pages) and put that URL here and in the description above. Add a contact email to the hosted copy: the store requires one.
+### Remote code
 
-## Assets checklist
+**No, I am not using remote code.** All JavaScript and CSS is bundled in the package. The extension page CSP is the MV3 default.
 
-- [x] Icons 16, 48, 128 (`public/icons/`)
-- [ ] Screenshots, 1280×800 (at least 1, up to 5): light and dark new tab page, drag in progress, settings
-- [ ] Small promo tile 440×280
-- [ ] Privacy policy hosted at a public URL
-- [ ] Public GitHub repository created; set `FEEDBACK_ISSUES_URL` in `src/lib/about.ts`
-- [ ] Contact email for the privacy policy (the store requires one even with GitHub Issues)
+### Data usage
+
+The dashboard defines "collect" as data leaving the user's device to the developer or a third party. Chrolander transmits nothing
+to the developer or any third party, so tick **none** of the data types:
+
+| Data type | Answer | Why |
+|---|---|---|
+| Personally identifiable information | Not collected | No accounts, no forms. |
+| Health information | Not collected | |
+| Financial and payment information | Not collected | Free, no payments. |
+| Authentication information | Not collected | Fetches omit cookies; no passwords are read. |
+| Personal communications | Not collected | |
+| Location | Not collected | |
+| Web history | Not collected | Open tabs are shown locally and never sent anywhere. The `history` API is not used. |
+| User activity | Not collected | No analytics, clicks are not recorded. |
+| Website content | Not collected | A saved page's title and description are read locally and stored only in the browser. |
+
+Certify all three statements (all true):
+
+- I do not sell or transfer user data to third parties, outside of the approved use cases.
+- I do not use or transfer user data for purposes that are unrelated to my item's single purpose.
+- I do not use or transfer user data to determine creditworthiness or for lending purposes.
+
+### Privacy policy URL
+
+`https://github.com/dhakdhakcom/chrolander/blob/main/PRIVACY.md`
+
+The same text is shown inside the extension at `settings.html#privacy` (source: `src/settings/Legal.svelte`). Change both together.
+
+## Distribution tab
+
+- Visibility: **Public**
+- Regions: **All regions**
+- Pricing: **Free**
+
+## Account tab (one-time, done by the publisher)
+
+- Verify the developer contact email. The store shows it on the listing, so use an address you are happy to make public.
+- Pay the one-time developer registration fee if the account is new.
+
+## Before each upload
+
+- [ ] `version` bumped in `public/manifest.json` and `package.json` (the store rejects a version it has seen before)
+- [ ] `npm run check` has no errors, `npm run build` succeeds
+- [ ] Load `dist` unpacked and click through: new tab, add a card, drag a tab, settings, feedback
+- [ ] ZIP made from the contents of `dist` (manifest at the ZIP root)
+- [ ] This file, `PRIVACY.md` and `src/settings/Legal.svelte` still match what the code does
+- [ ] Version history below updated
 
 ## Version history
 
 | Version | Date | Changes |
 |---|---|---|
+| 0.9.1 | 2026-11-27 | First store submission. Feedback form posts a prefilled GitHub issue. Public privacy policy, homepage link, full store listing. |
 | 0.8.0 | 2026-11-27 | Settings: Help (FAQ), Feedback form, About with version, Privacy Policy, Terms of Service. New store description. |
 | 0.7.0 | 2026-11-27 | Open all, section colors, "This device only" sections, drag a whole window. |
 | 0.6.0 | 2026-11-27 | New logo, equal-size cards, menu icons. |
