@@ -1,9 +1,9 @@
 {
   "name": "chrolander",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "type": "module",
-  "description": "Turn your new tab into sections of shortcut cards. Drag open tabs in to save them, and keep your layout in sync across computers.",
+  "description": "Your new tab as sections of shortcut cards. Search, drag open tabs in, and sync across computers. No account, no ads, no tracking.",
   "scripts": {
     "dev": "vite build --watch --mode development",
     "build": "vite build",

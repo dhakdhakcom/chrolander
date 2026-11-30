@@ -87,8 +87,9 @@
 
   {#snippet a6()}
     <p>
-      No. Chrolander has no access to your browsing history, bookmarks or passwords. It sees only the tabs that are open right now, so it can
-      list them on the right. Nothing is recorded unless you save a tab as a card.
+      No. Chrolander has no access to your browsing history or passwords. It sees only the tabs that are open right now, so it can list them
+      on the right. Nothing is recorded unless you save a tab as a card. It reads your bookmarks only if you choose
+      <strong>Import Chrome bookmarks</strong> under Backup, and gives that access back as soon as the import is done.
     </p>
   {/snippet}
   {@render q('Does Chrolander read my browsing history?', a6)}
@@ -98,11 +99,28 @@
       Use <strong>Export to file</strong> under Backup to save everything to a file, and <strong>Import from file</strong> on the other profile
       or computer. Importing replaces the current layout, and you can undo it straight away.
     </p>
+    <p>
+      Chrolander also keeps <strong>automatic snapshots</strong> on each computer: one a day, and one before every import or restore. If
+      something goes wrong, even days later, pick a snapshot under Backup and click <strong>Restore</strong>.
+    </p>
+    <p>
+      Coming from Chrome bookmarks? <strong>Import Chrome bookmarks</strong> under Backup turns the folders you pick into sections. Big
+      folders are split into sections of 50 so they fit in sync storage.
+    </p>
   {/snippet}
   {@render q('How do I back up or move my shortcuts?', a7)}
 
   {#snippet a8()}
     <ul class="list-disc space-y-1 pl-5">
+      <li>
+        Start typing anywhere on the new tab page (or press <kbd>/</kbd>) to search your shortcuts and open tabs. <kbd>Enter</kbd> opens
+        the first match, <kbd>↓</kbd> moves to the results and <kbd>Esc</kbd> clears the search.
+      </li>
+      <li>
+        Use the arrow keys to move between cards and <kbd>Enter</kbd> to open one. <kbd>Delete</kbd> moves the selected card to the Trash.
+        In the open tabs list, <kbd>↑</kbd> and <kbd>↓</kbd> move between tabs.
+      </li>
+      <li>The double-arrow icon at the top right collapses or expands every section at once.</li>
       <li>Ctrl-click (Cmd-click on Mac) a card to open it in the background.</li>
       <li>The <strong>Open all</strong> icon in a section header opens every card in that section. More than 10 asks first.</li>
       <li>Double-click a section title to rename it.</li>

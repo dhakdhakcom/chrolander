@@ -8,6 +8,7 @@
   import { ui } from '../lib/ui.svelte';
   import { faviconUrl, hostname } from '../lib/url';
   import Menu, { type MenuItem } from './Menu.svelte';
+  import { arrowDirection, cardLinks, moveFromCard } from '../lib/keynav';
 
   let { card, panelId }: { card: Card; panelId: string } = $props();
   const domain = $derived(hostname(card.url));
@@ -28,6 +29,25 @@
     e.preventDefault();
     const background = e.ctrlKey || e.metaKey || e.button === 1 || settingsStore.value.openIn === 'background';
     void chrome.tabs.create({ url: card.url, active: !background });
+  }
+
+  /** Arrow keys move between cards; Delete moves the card to the trash (with Undo). */
+  function onKey(e: KeyboardEvent) {
+    const dir = arrowDirection(e);
+    const link = e.currentTarget as HTMLElement;
+    if (dir) {
+      e.preventDefault();
+      if (!moveFromCard(link, dir) && dir === 'up') document.querySelector<HTMLElement>('[data-search]')?.focus();
+      return;
+    }
+    if (e.key === 'Delete' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const links = cardLinks();
+      const i = links.indexOf(link);
+      const next = links[i + 1] ?? links[i - 1];
+      layoutStore.deleteCard(card.id);
+      void tick().then(() => next?.focus());
+    }
   }
 
   const position = $derived.by(() => {
@@ -75,6 +95,8 @@
     draggable="false"
     onclick={open}
     onauxclick={open}
+    onkeydown={onKey}
+    aria-keyshortcuts="Delete"
     class="flex h-full items-center gap-3 rounded-lg px-3 pr-9 focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
   >
     <img

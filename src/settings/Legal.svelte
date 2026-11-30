@@ -31,11 +31,15 @@
         <strong>The title and description of sites you save</strong>, only if you allow site access (see below).
       </li>
       <li>
+        <strong>Your bookmarks</strong>, only when you click <em>Import Chrome bookmarks</em> in Settings and allow it. Chrolander reads the
+        folders once to show them to you, adds the ones you pick as sections, and gives up bookmark access straight away.
+      </li>
+      <li>
         <strong>A link you paste</strong> onto the new tab page, at the moment you paste it, to turn it into a card. Chrolander never reads
         your clipboard at any other time.
       </li>
     </ul>
-    <p>Chrolander does <strong>not</strong> read your browsing history, bookmarks, passwords, cookies, form data, or the content of pages you visit.</p>
+    <p>Chrolander does <strong>not</strong> read your browsing history, passwords, cookies, form data, or the content of pages you visit, and it reads your bookmarks only as described above.</p>
 
     <h2>Site access and card details</h2>
     <p>
@@ -72,6 +76,10 @@
         <strong>Sections marked "This device only"</strong>, the card titles and descriptions fetched from sites, and small preferences (such
         as your theme, and whether you said "Not now" to site access). These stay in this browser on this computer and are never synced. Sections you show on chosen devices
         are still synced to all of them, and are only hidden on the others.
+      </li>
+      <li>
+        <strong>Automatic snapshots</strong>: copies of your layout taken once a day and before each import or restore, so you can go back to
+        an earlier version from Settings. The last 10 are kept in this browser on this computer and are never synced.
       </li>
       <li>
         <strong>The Trash</strong>: cards and sections you delete are kept in this browser for 30 days so you can restore them, then removed

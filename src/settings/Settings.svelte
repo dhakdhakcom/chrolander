@@ -10,6 +10,8 @@
   import Faq from './Faq.svelte';
   import Feedback from './Feedback.svelte';
   import Legal from './Legal.svelte';
+  import Snapshots from './Snapshots.svelte';
+  import BookmarkImport from './BookmarkImport.svelte';
 
   onMount(() => void layoutStore.init());
 
@@ -71,7 +73,7 @@
     const { layout, settings } = parsed;
     try {
       const prevSettings = $state.snapshot(s) as Settings;
-      const prevLayout = await layoutStore.replace(layout);
+      const prevLayout = await layoutStore.replace(layout, 'import');
       if (settings) settingsStore.update(settings);
       undoLayout = { layout: prevLayout, settings: prevSettings };
       status = { text: `Imported ${counts(layout)}. Your previous layout was replaced.` };
@@ -242,7 +244,7 @@
 
   <h2 id="backup" class="mt-10 mb-1 scroll-mt-6 text-base font-semibold">Backup</h2>
   <p class="mb-4 text-sm text-[var(--muted)]">
-    Save your sections, shortcuts and settings to a file, or restore them from one. Importing replaces your current layout.
+    Save your sections, shortcuts and settings to a file, or restore them from one. Importing a file replaces your current layout.
   </p>
   <div class="flex flex-wrap gap-2">
     <button type="button" class="rounded-md bg-[var(--accent)] px-3.5 py-2 text-sm font-medium text-[var(--on-accent)] hover:opacity-90" onclick={exportLayout}
@@ -265,6 +267,8 @@
       </p>
     {/if}
   </div>
+  <Snapshots />
+  <BookmarkImport />
 
   <h2 id="help" class="mt-10 mb-1 scroll-mt-6 text-base font-semibold">Help</h2>
   <p class="mb-4 text-sm text-[var(--muted)]">Answers to common questions.</p>

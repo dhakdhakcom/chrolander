@@ -4,6 +4,7 @@ import type { Card, Layout, Panel } from './types';
 import { trashStore, type TrashEntry } from './trash.svelte';
 import { deviceStore } from './devices.svelte';
 import { hostname, newId, normalizeUrl } from './url';
+import { takeSnapshot, type SnapshotReason } from './snapshots';
 
 export interface Toast {
   id: number;
@@ -72,6 +73,7 @@ class LayoutStore {
       this.layout = loaded;
       this.#saved = structuredClone(loaded);
       markSaved(loaded);
+      void takeSnapshot(structuredClone(loaded), 'daily').catch(() => {});
     } else {
       // Not saved until the first edit: on a second computer the synced layout may not
       // have arrived yet, and writing a default now would compete with it.
@@ -118,9 +120,13 @@ class LayoutStore {
     return 'Couldn’t save to Chrome storage. Try again.';
   }
 
-  /** Replace the whole layout (import). Returns the previous layout; rejects if it can't be saved. */
-  async replace(layout: Layout): Promise<Layout> {
+  /**
+   * Replace the whole layout (import, restore). Returns the previous layout; rejects if it
+   * can't be saved. With a reason, the previous layout is kept as a local snapshot first.
+   */
+  async replace(layout: Layout, reason?: SnapshotReason): Promise<Layout> {
     const before = $state.snapshot(this.layout) as Layout;
+    if (reason) await takeSnapshot(structuredClone(before), reason).catch(() => {});
     // A backup from another profile names devices that aren't here: show those sections everywhere.
     for (const p of layout.panels) {
       if (!p.devices) continue;
@@ -131,6 +137,23 @@ class LayoutStore {
     this.layout = layout;
     await this.saveNow();
     return before;
+  }
+
+  /**
+   * Add whole sections at the end (bookmark import), after keeping a snapshot. Rejects,
+   * leaving the layout as it was, if Chrome refuses to store them.
+   */
+  async appendPanels(panels: Panel[]): Promise<void> {
+    await takeSnapshot($state.snapshot(this.layout) as Layout, 'bookmarks').catch(() => {});
+    this.layout.panels.push(...panels);
+    await this.saveNow();
+  }
+
+  /** Remove sections by id (undo of a bookmark import). */
+  async removePanels(ids: string[]): Promise<void> {
+    const drop = new Set(ids);
+    this.layout.panels = this.layout.panels.filter((p) => !drop.has(p.id));
+    await this.saveNow();
   }
 
   panel(id: string): Panel | undefined {
@@ -175,6 +198,18 @@ class LayoutStore {
     if (!p) return;
     p.collapsed = !p.collapsed;
     this.save();
+  }
+
+  /** Collapse (or expand) every section shown on this device, in one save. */
+  setAllCollapsed(collapsed: boolean): void {
+    let changed = false;
+    for (const p of this.visiblePanels) {
+      if (p.collapsed !== collapsed) {
+        p.collapsed = collapsed;
+        changed = true;
+      }
+    }
+    if (changed) this.save();
   }
 
   addPanel(title = 'New section'): string {

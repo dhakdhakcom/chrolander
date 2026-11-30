@@ -17,6 +17,8 @@
   import TrashDialog from './TrashDialog.svelte';
   import VisibilityDialog from './VisibilityDialog.svelte';
   import Icon from './Icon.svelte';
+  import SearchBox from './SearchBox.svelte';
+  import { search, shownCards } from '../lib/search.svelte';
 
   onMount(() => {
     void layoutStore.init();
@@ -32,6 +34,14 @@
   });
 
   let stack = $state<HTMLElement>();
+
+  /** "Collapse all" while any section is open, else "Expand all". */
+  const anyOpen = $derived(layoutStore.visiblePanels.some((p) => !p.collapsed));
+
+  /** While searching, only sections with a match are drawn. */
+  const drawnPanels = $derived(
+    search.active ? layoutStore.visiblePanels.filter((p) => shownCards(p).length) : layoutStore.visiblePanels,
+  );
 
   function onPanelDragOver(e: DragEvent) {
     if (dnd.item?.kind !== 'panel' || !stack) return;
@@ -77,15 +87,27 @@
 
 <div class="flex h-full">
   <main class="min-w-0 flex-1 overflow-y-auto px-6 py-6 md:px-10">
-    <header class="mb-8 flex items-center justify-between">
-      <div class="flex items-center gap-3">
+    <header class="mb-8 flex items-center justify-between gap-4">
+      <div class="flex shrink-0 items-center gap-3">
         <Logo size={40} />
         <div class="leading-none">
           <h1 class="wordmark text-[1.85rem] font-extrabold tracking-[-0.035em]">Chrolander</h1>
           <p class="mt-1 text-xs font-medium tracking-wide text-[var(--muted)]">Your Chrome landing page</p>
         </div>
       </div>
-      <div class="flex items-center gap-1">
+      <SearchBox />
+      <div class="flex shrink-0 items-center gap-1">
+      {#if layoutStore.visiblePanels.length > 1}
+        <button
+          type="button"
+          class="flex size-8 items-center justify-center rounded-md text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+          aria-label={anyOpen ? 'Collapse all sections' : 'Expand all sections'}
+          title={anyOpen ? 'Collapse all sections' : 'Expand all sections'}
+          onclick={() => layoutStore.setAllCollapsed(anyOpen)}
+        >
+          <Icon name={anyOpen ? 'collapseAll' : 'expandAll'} class="size-[18px]" />
+        </button>
+      {/if}
       <button
         type="button"
         class="relative flex size-8 items-center justify-center rounded-md text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
@@ -128,10 +150,13 @@
         ondragover={onPanelDragOver}
         ondrop={onPanelDrop}
       >
-        {#each layoutStore.visiblePanels as panel, i (panel.id)}
-          <PanelView {panel} index={i} dropBefore={dnd.panelTarget === i} />
+        {#each drawnPanels as panel, i (panel.id)}
+          <PanelView {panel} index={layoutStore.visiblePanels.indexOf(panel)} dropBefore={!search.active && dnd.panelTarget === i} />
         {/each}
       </div>
+      {#if search.active && !drawnPanels.length}
+        <p class="py-6 text-sm text-[var(--muted)]" role="status">No shortcuts match “{search.query.trim()}”.</p>
+      {/if}
       <div class="mt-4 mb-20 flex flex-wrap items-center gap-4">
       <button
         type="button"

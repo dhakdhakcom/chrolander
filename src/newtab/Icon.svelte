@@ -20,6 +20,8 @@
     restore: 'M3 6.5h6.5a3.5 3.5 0 0 1 0 7H6M5.5 3.5 2.5 6.5l3 3',
     section: 'M2.5 3.5h11v3h-11zM2.5 9h11v3.5h-11z',
     window: 'M2.5 3.5h11v9h-11zM2.5 6h11',
+    collapseAll: 'M4.5 2.5 8 6l3.5-3.5M4.5 13.5 8 10l3.5 3.5',
+    expandAll: 'M4.5 5.5 8 2l3.5 3.5M4.5 10.5 8 14l3.5-3.5',
   } as const;
   export type IconName = keyof typeof PATHS;
 </script>

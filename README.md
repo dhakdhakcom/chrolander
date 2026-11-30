@@ -12,9 +12,11 @@ No account, no ads, no tracking, no servers.
 - **Rich cards.** Each card shows the site's icon, title, description and domain. Give any card a friendly name.
 - **Open tabs panel.** Every window and tab, updated live. Click to switch, close from the list, see which tabs are already saved.
 - **Drag to save.** Drop a tab, or a whole window, into a section. Or click + to type an address, or paste a link anywhere.
-- **Safe edits.** Instant delete with Undo, a 30-day Trash, and export/import of your whole layout.
+- **Search.** Start typing on the page to filter shortcuts and open tabs; Enter opens the first match.
+- **Safe edits.** Instant delete with Undo, a 30-day Trash, automatic daily snapshots you can restore, and export/import of your whole layout.
+- **Bring your bookmarks.** Import Chrome bookmark folders as sections.
 - **Settings.** Theme, card density, columns, how cards open. Help, feedback, privacy policy and terms are built in.
-- **Keyboard friendly.** Every drag has a menu alternative.
+- **Keyboard friendly.** Arrow keys move between cards, Delete trashes one, and every drag has a menu alternative. Collapse or expand all sections in one click.
 
 ## Permissions, in plain language
 
@@ -23,6 +25,7 @@ No account, no ads, no tracking, no servers.
 | `tabs` | To list your open tabs in the right panel. Chrome words this as "Read your browsing history", but Chrolander only sees tabs that are open now, and never your past history. |
 | `storage` | To save your sections and settings, synced through Chrome if you use Chrome sync. |
 | `favicon` | To show site icons from Chrome's local cache, with no network request. |
+| `bookmarks` (optional) | Asked for only when you click Import Chrome bookmarks. Read once, then given back straight away. |
 | All sites (optional) | Asked for only when you choose. Lets Chrolander read the title and description of a page you save, for its card. Requests omit your cookies and never run page scripts. |
 
 Full details: [PRIVACY.md](PRIVACY.md). Nothing is ever sent to the developer.
@@ -71,6 +74,10 @@ npm run build        # or: npm run dev   (rebuilds on every save)
 - `src/lib/trash.svelte.ts`, `src/newtab/TrashDialog.svelte`: the Trash (`chrome.storage.local` key `T`, 30 days)
 - `src/lib/meta.svelte.ts`, `src/lib/fetchMeta.ts`: card titles and descriptions (cached in `chrome.storage.local`)
 - `src/lib/settings.svelte.ts`, `src/lib/backup.ts`: synced settings, export and import
+- `src/lib/search.svelte.ts`, `src/newtab/SearchBox.svelte`: search box; `src/lib/keynav.ts`: arrow-key movement between cards
+- `src/lib/snapshots.ts`, `src/settings/Snapshots.svelte`: automatic layout snapshots (`chrome.storage.local` key `S`, last 10)
+- `src/lib/bookmarks.ts`, `src/settings/BookmarkImport.svelte`: one-time Chrome bookmark import (optional `bookmarks` permission)
+- `screenshots/`: the five 1280×800 store screenshots
 - `src/lib/about.ts`: feedback destination (`FEEDBACK_ISSUES_URL`) and the policies' date
 - `src/newtab/`: the new tab page UI
 - `src/settings/`: the settings page, with Help, Feedback, About, and the Privacy Policy and Terms at `settings.html#privacy` / `#terms`

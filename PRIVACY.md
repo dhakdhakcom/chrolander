@@ -1,6 +1,6 @@
 # Chrolander Privacy Policy
 
-Last updated 27 November 2026
+Last updated 30 November 2026
 
 Chrolander replaces Chrome's new tab page with sections of shortcut cards and a list of your open tabs. This policy explains exactly
 what it reads, what it stores, and where that data goes. The same text is shown inside the extension at Settings → Privacy Policy.
@@ -16,10 +16,13 @@ everything written here.
   save a tab as a card.
 - **Site icons**, from Chrome's own icon cache on your computer. This makes no network request.
 - **The title and description of sites you save**, only if you allow site access (see below).
+- **Your bookmarks**, only when you click *Import Chrome bookmarks* in Settings and allow it. Chrolander reads the folders once to
+  show them to you, adds the ones you pick as sections, and gives up bookmark access straight away.
 - **A link you paste** onto the new tab page, at the moment you paste it, to turn it into a card. Chrolander never reads your
   clipboard at any other time.
 
-Chrolander does **not** read your browsing history, bookmarks, passwords, cookies, form data, or the content of pages you visit.
+Chrolander does **not** read your browsing history, passwords, cookies, form data, or the content of pages you visit, and it reads
+your bookmarks only as described above.
 
 ## Site access and card details
 
@@ -47,6 +50,8 @@ cards then show the tab title and icon instead.
 - **Sections marked "This device only"**, the card titles and descriptions fetched from sites, and small preferences (such as your
   theme, and whether you said "Not now" to site access). These stay in this browser on this computer and are never synced.
   Sections you show on chosen devices are still synced to all of them, and are only hidden on the others.
+- **Automatic snapshots**: copies of your layout taken once a day and before each import or restore, so you can go back to an
+  earlier version from Settings. The last 10 are kept in this browser on this computer and are never synced.
 - **The Trash**: cards and sections you delete are kept in this browser for 30 days so you can restore them, then removed for good.
   You can empty the Trash at any time.
 - **Backup files** you export are saved wherever you choose. Chrolander does not keep or upload them.

@@ -12,6 +12,7 @@
   import { PANEL_COLORS, isPanelColor, type PanelColor } from '../lib/colors';
   import Icon from './Icon.svelte';
   import { deviceStore } from '../lib/devices.svelte';
+  import { search, shownCards } from '../lib/search.svelte';
 
   let { panel, index, dropBefore = false }: { panel: Panel; index: number; dropBefore?: boolean } = $props();
   let section: HTMLElement;
@@ -20,6 +21,9 @@
   const draggingPanel = $derived(dnd.item?.kind === 'panel' && dnd.item.panelId === panel.id);
 
   const shownOn = $derived(panel.devices?.length ? panel.devices.map((id) => deviceStore.label(id)).join(', ') : '');
+  /** Cards drawn: the matches while searching. Sections open while searching. */
+  const cards = $derived(shownCards(panel));
+  const collapsed = $derived(panel.collapsed && !search.active);
   const tint = $derived(isPanelColor(panel.color) ? PANEL_COLORS[panel.color].hex : null);
 
   /** Cards, tabs, windows and links dragged in from elsewhere can land here; panels can't. */
@@ -32,7 +36,8 @@
     if (!accepts(e)) return;
     e.preventDefault();
     let i = panel.cards.length;
-    if (list && e.clientY >= list.getBoundingClientRect().top) {
+    // While searching only some cards are drawn, so drops go to the end of the section.
+    if (list && !search.active && e.clientY >= list.getBoundingClientRect().top) {
       i = insertionIndex([...list.querySelectorAll(':scope > li[data-card]')], e.clientX, e.clientY);
     }
     if (target !== i) dnd.cardTarget = { panelId: panel.id, index: i };
@@ -125,7 +130,7 @@
   <div class="flex items-center gap-1 pr-2">
     <span
       class="ml-1.5 flex h-7 w-4 shrink-0 cursor-grab items-center justify-center text-[var(--muted)] opacity-50 hover:opacity-100 active:cursor-grabbing"
-      draggable="true"
+      draggable={!search.active}
       role="img"
       aria-label="Drag to reorder section"
       title="Drag to reorder"
@@ -158,21 +163,29 @@
           type="button"
           id="panel-title-{panel.id}"
           class="flex w-full items-center gap-2 py-3 pr-2 pl-1 text-left text-base font-bold tracking-[-0.01em]"
-          aria-expanded={!panel.collapsed}
+          aria-expanded={!collapsed}
           aria-controls={bodyId}
           title="Double-click to rename"
-          onclick={() => layoutStore.toggleCollapsed(panel.id)}
+          onclick={() => !search.active && layoutStore.toggleCollapsed(panel.id)}
           ondblclick={() => (layoutStore.renamingPanelId = panel.id)}
         >
           <svg
-            class="size-4 shrink-0 text-[var(--muted)] transition-transform {panel.collapsed ? '-rotate-90' : ''}"
+            class="size-4 shrink-0 text-[var(--muted)] transition-transform {collapsed ? '-rotate-90' : ''}"
             viewBox="0 0 16 16"
             fill="none"
             stroke="currentColor"
             stroke-width="1.8"
             aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
           <span class="truncate">{panel.title}</span>
-          <span class="ml-0.5 text-xs font-normal text-[var(--muted)]">{panel.cards.length}</span>
+          {#if collapsed}
+            <span class="ml-0.5 shrink-0 rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-xs font-medium text-[var(--muted)]" data-count
+              >{panel.cards.length} shortcut{panel.cards.length === 1 ? '' : 's'}</span
+            >
+          {:else}
+            <span class="ml-0.5 text-xs font-normal text-[var(--muted)]" data-count
+              >{search.active && cards.length !== panel.cards.length ? `${cards.length} of ${panel.cards.length}` : panel.cards.length}</span
+            >
+          {/if}
           {#if panel.local}
             <span class="flex shrink-0 items-center text-[var(--muted)]" title="Kept on this device only, not synced">
               <Icon name="device" class="size-3.5" /><span class="sr-only">(this device only)</span>
@@ -199,7 +212,7 @@
     <Menu id={panel.id} label="Options for section {panel.title}" {items} />
   </div>
 
-  {#if !panel.collapsed}
+  {#if !collapsed}
     <div id={bodyId} class="px-4 pb-4">
       {#if panel.cards.length === 0}
         <p class="mb-3 text-sm text-[var(--muted)]">Drag a tab from the right, or click + to add a shortcut.</p>
@@ -208,10 +221,10 @@
         bind:this={list}
         class="grid gap-3 {settingsStore.value.density === 'compact' ? 'grid-cols-[repeat(auto-fill,minmax(160px,1fr))]' : 'grid-cols-[repeat(auto-fill,minmax(200px,1fr))]'}"
       >
-        {#each panel.cards as card, i (card.id)}
+        {#each cards as card, i (card.id)}
           <li data-card class="relative {target === i ? 'drop-before' : ''}"><CardView {card} panelId={panel.id} /></li>
         {/each}
-        <li class="relative {target === panel.cards.length ? 'drop-before' : ''}">
+        <li class="relative {target === panel.cards.length ? 'drop-before' : ''}" hidden={search.active}>
           <button
             type="button"
             class="flex h-full min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[var(--border)] text-sm text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"

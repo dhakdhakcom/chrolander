@@ -117,3 +117,25 @@ drag into a panel to make a card. Built to be light and fast, and ready for the 
   list with *Show here too*.
 - Importing a backup keeps chosen devices that exist in this profile; a section whose devices are
   all unknown shows everywhere.
+
+## v0.12 additions
+
+- **Search** (`src/lib/search.svelte.ts`, `SearchBox.svelte`): a box in the header filters cards (friendly name, fetched title and
+  description, URL) and open tabs (title, URL) as you type. Every word must match. A section whose title matches shows all its cards;
+  sections with no match are hidden and collapsed ones open while searching (their saved state is untouched). Typing any letter or
+  digit on the page, or `/`, focuses the box. Enter opens the first match, ↓ moves to the cards, Esc clears. While searching, drops
+  go to the end of a section and sections can't be dragged.
+- **Keyboard navigation** (`src/lib/keynav.ts`): arrow keys move between cards by screen position, so ↑/↓ follow the grid across
+  sections and columns; ←/→ past the end of a row go to the next card in reading order; ↑ from the top row returns to search.
+  Delete moves the focused card to the Trash (with Undo) and focuses the next card. ↑/↓ move through the open tabs list.
+- **Collapse / expand all**: an icon in the header (shown with two or more sections) collapses every section, or expands them all
+  when every one is collapsed, in one save. Collapsed sections show a "N shortcuts" pill.
+- **Automatic snapshots** (`src/lib/snapshots.ts`, Settings > Backup): `chrome.storage.local` key `S` holds up to 10 layouts,
+  newest first. A "daily" one is taken when a Chrolander page loads and the newest is over a day old; one is also taken before an
+  import, a restore and a bookmark import. Empty layouts and exact repeats are skipped. Restore replaces the layout and offers Undo.
+  Per device and never synced, so a sync mishap can't take the snapshots with it.
+- **Import Chrome bookmarks** (`src/lib/bookmarks.ts`, Settings > Backup): `bookmarks` is an *optional* permission, requested on
+  click. The tree is read once and the permission removed straight away. Every folder holding links is listed with its path; each
+  picked folder becomes a section (subfolders are separate entries), duplicates and non-web links dropped, folders over 50 links
+  split into "Name", "Name 2" so each fits the 8 KB sync item limit. Bookmark titles become the cards' local titles unless a fetched
+  one exists. Sections are added at the end, after a snapshot, with Undo.
