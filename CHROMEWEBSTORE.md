@@ -16,7 +16,8 @@ This file is not shipped in the extension: the upload ZIP contains only the buil
 3. **Create the item.** In the dashboard click **New item** and upload the ZIP. The dashboard reads the name, version,
    description and icon from the manifest.
 4. **Store listing tab.** Paste the summary and the detailed description from the section below. Set the category and
-   language, upload the 128×128 icon and at least one 1280×800 screenshot, and fill in the homepage and support URLs.
+   language, upload the 128×128 icon, the five 1280×800 screenshots, the 440×280 small promo tile and the 1400×560 marquee promo tile (all in `screenshots/`), and fill in
+   the homepage and support URLs.
 5. **Privacy practices tab.** Paste the single purpose, one justification per permission, answer **No** to remote code, tick
    no data types, tick the three certifications, and paste the privacy policy URL. All of it is in the section below.
 6. **Distribution tab.** Choose Public, all regions and Free.
@@ -109,8 +110,8 @@ Source code: https://github.com/dhakdhakcom/chrolander
 |---|---|---|
 | Store icon | 128×128 PNG | `public/icons/128.png` |
 | Screenshots (1 required, up to 5) | 1280×800 or 640×400 | Done, in `screenshots/`, upload in this order: `1-sections-and-tabs.png` (sections, cards and open tabs), `2-search.png` (search, dark theme), `3-drag-a-tab.png` (dragging a tab into a section), `4-organize.png` (two columns, compact cards, section menu and colors), `5-backups-and-bookmarks.png` (snapshots and bookmark import). The sites shown are made up, so no real brand appears. |
-| Small promo tile | 440×280 | To do (optional but recommended) |
-| Marquee promo tile | 1400×560 | Optional |
+| Small promo tile | 440×280 | Done: `screenshots/small-promo-tile-440x280.png`. Upload it under **Promo tiles > Small promo tile**. |
+| Marquee promo tile | 1400×560 | Done: `screenshots/marquee-promo-tile-1400x560.png`. Upload it under **Promo tiles > Marquee promo tile**. |
 
 ### Additional fields
 
