@@ -5,6 +5,7 @@ import { trashStore, type TrashEntry } from './trash.svelte';
 import { deviceStore } from './devices.svelte';
 import { hostname, newId, normalizeUrl } from './url';
 import { takeSnapshot, type SnapshotReason } from './snapshots';
+import { reviewStore } from './review.svelte';
 
 export interface Toast {
   id: number;
@@ -424,6 +425,7 @@ class LayoutStore {
     if (p.collapsed) p.collapsed = false;
     this.save();
     this.flash(card.id);
+    reviewStore.noteSaved(1);
     return { id: card.id, added: true };
   }
 
@@ -455,6 +457,7 @@ class LayoutStore {
       if (p.collapsed) p.collapsed = false;
       this.flash(p.id);
     });
+    reviewStore.noteSaved(fresh.length);
     return { added: fresh, skipped };
   }
 

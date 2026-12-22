@@ -14,6 +14,8 @@
   import PanelView from './PanelView.svelte';
   import TabsPanel from './TabsPanel.svelte';
   import ToastView from './ToastView.svelte';
+  import ReviewPrompt from './ReviewPrompt.svelte';
+  import { reviewStore } from '../lib/review.svelte';
   import TrashDialog from './TrashDialog.svelte';
   import VisibilityDialog from './VisibilityDialog.svelte';
   import Icon from './Icon.svelte';
@@ -21,7 +23,10 @@
   import { search, shownCards } from '../lib/search.svelte';
 
   onMount(() => {
-    void layoutStore.init();
+    void layoutStore
+      .init()
+      .then(() => reviewStore.init(layoutStore.layout.panels.reduce((n, p) => n + p.cards.length, 0)))
+      .catch(() => {});
     void metaStore.init();
     void tabsStore.init();
     void trashStore.init();
@@ -188,3 +193,4 @@
 <TrashDialog />
 <VisibilityDialog />
 <ToastView />
+<ReviewPrompt />

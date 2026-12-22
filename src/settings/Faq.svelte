@@ -20,6 +20,21 @@
 {/snippet}
 
 <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5">
+  {#snippet a0()}
+    <p>
+      Chrome shows this to people who use <strong>Enhanced Safe Browsing</strong> when an extension comes from a new developer. It is not a
+      sign that anything was found wrong with Chrolander. Chrome lifts the warning on its own once the developer has been in good standing for
+      a few months.
+    </p>
+    <p>
+      Chrolander keeps everything in your own Chrome: it has no servers, no accounts and no tracking. It asks only for what it needs to list
+      your open tabs, show site icons and save your shortcuts. Access to websites is optional and used only to read a card's title and
+      description.
+    </p>
+    <p>To install it anyway, click <strong>Continue to install</strong>.</p>
+  {/snippet}
+  {@render q('Why does Chrome say Chrolander is "not trusted" by Enhanced Safe Browsing?', a0)}
+
   {#snippet a1()}
     <p>Any of these work:</p>
     <ul class="list-disc space-y-1 pl-5">
