@@ -1,6 +1,6 @@
 # Chrome Web Store listing: Chrolander
 
-Last updated: 30 November 2026 · Version 0.12.0
+Last updated: 22 December 2026 · Version 0.12.1
 
 Copy-paste source for the Chrome Developer Dashboard. Keep it in step with `public/manifest.json` and [PRIVACY.md](PRIVACY.md).
 This file is not shipped in the extension: the upload ZIP contains only the built `dist` folder (see [README.md](README.md#release)).
@@ -12,7 +12,7 @@ This file is not shipped in the extension: the upload ZIP contains only the buil
    tab, set the publisher name (for example "dhakdhakcom") and verify the contact email. The email is shown publicly on the
    listing, so pick one you are happy to share. Turning on 2-Step Verification for that Google account is required to publish.
 2. **Build the ZIP.** Run `npm run check` and `npm run build`, then zip the contents of `dist` (see [README.md](README.md#release)).
-   The ZIP for this version is `chrolander-0.12.0.zip`.
+   The ZIP for this version is `chrolander-0.12.1.zip`.
 3. **Create the item.** In the dashboard click **New item** and upload the ZIP. The dashboard reads the name, version,
    description and icon from the manifest.
 4. **Store listing tab.** Paste the summary and the detailed description from the section below. Set the category and
@@ -196,6 +196,7 @@ The same text is shown inside the extension at `settings.html#privacy` (source: 
 
 | Version | Date | Changes |
 |---|---|---|
+| 0.12.1 | 2026-12-22 | Fixed the new tab page crashing (STATUS_ACCESS_VIOLATION) when saving a site that sets an `application-title` meta tag, because of a Chrome 159 bug. |
 | 0.12.0 | 2026-11-30 | Search box for shortcuts and open tabs (start typing, or press /). Arrow-key navigation between cards and tabs, Delete to trash a card. Collapse or expand all sections, with a shortcut count on collapsed sections. Automatic daily snapshots kept on each computer, with Restore in Settings. Import Chrome bookmark folders as sections (optional `bookmarks` permission, asked for on click and given back straight away). |
 | 0.11.0 | 2026-11-27 | Show a section on all devices, this device only, or chosen devices. Devices list in Settings to rename or forget computers, and to show hidden sections here too. No new permissions. |
 | 0.10.0 | 2026-11-27 | First store submission. A section too big to sync is caught and explained instead of silently not saving; imports report real failures and only accept web and Chrome links; a new computer no longer writes a default layout over incoming sync data; card details are retried after network failures; readable dark-theme buttons; Move left/right on cards and a Save menu on open tabs for keyboard users. |

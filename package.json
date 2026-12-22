@@ -1,6 +1,6 @@
 {
   "name": "chrolander",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "private": true,
   "type": "module",
   "description": "Your new tab as sections of shortcut cards. Search, drag open tabs in, and sync across computers. No account, no ads, no tracking.",

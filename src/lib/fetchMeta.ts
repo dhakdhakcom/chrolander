@@ -45,12 +45,19 @@ async function readHead(res: Response): Promise<string> {
   return html;
 }
 
-/** Parse title and description from page HTML. DOMParser never runs the page's scripts. */
+/**
+ * Parse title and description from page HTML without running the page's scripts.
+ * Uses a <template>, not DOMParser: Chrome 159 crashes the tab when DOMParser meets
+ * <meta name="application-title"> (Document::UpdateApplicationTitle uses the frame,
+ * which a parsed document doesn't have).
+ */
 export function parseMeta(html: string): Pick<CardMeta, 'title' | 'description'> {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  const meta = (sel: string) => doc.querySelector<HTMLMetaElement>(`meta[${sel}]`)?.content;
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  const page = template.content;
+  const meta = (sel: string) => page.querySelector<HTMLMetaElement>(`meta[${sel}]`)?.content;
   return {
-    title: clean(meta('property="og:title"') || meta('name="twitter:title"') || doc.title, 120),
+    title: clean(meta('property="og:title"') || meta('name="twitter:title"') || page.querySelector('title:not(svg *)')?.textContent, 120),
     description: clean(
       meta('name="description"') || meta('property="og:description"') || meta('name="twitter:description"'),
       MAX_DESC,
