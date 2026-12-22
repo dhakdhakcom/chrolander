@@ -62,7 +62,7 @@ drag into a panel to make a card. Built to be light and fast, and ready for the 
    ("Refresh details" joins the card menu in stage 4.)
 3. Drag and drop (tabs → panels, cards, panels). ✓
 4. Fetching card details (optional site permission). ✓ Pages are fetched without cookies,
-   only the first 512 KB is read, and parsing uses `DOMParser` (no page scripts run). Access
+   only the first 512 KB is read, and parsing uses an inert `<template>` element (no page scripts run). Access
    is asked for when you add a card by hand, or from a one-time banner; "Not now" is remembered.
 5. Settings page and export/import. ✓ Settings sync under `s`; the theme is also cached in
    `localStorage` so the first paint uses the right colours. Import replaces the layout and

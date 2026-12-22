@@ -47,8 +47,8 @@ npm run build        # or: npm run dev   (rebuilds on every save)
 
 ## Release
 
-1. Bump `version` in `public/manifest.json` and `package.json`, and add a row to the version history in
-   [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md).
+1. Bump `version` in `public/manifest.json` and `package.json`, add an entry to [CHANGELOG.md](CHANGELOG.md),
+   and add a row to the version history in [CHROMEWEBSTORE.md](CHROMEWEBSTORE.md).
 2. `npm run check` and `npm run build`.
 3. Zip the **contents** of `dist` so `manifest.json` sits at the root of the ZIP:
 
