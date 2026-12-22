@@ -86,6 +86,11 @@
         for good. You can empty the Trash at any time.
       </li>
       <li>
+        <strong>The rating link</strong>: to show a “Rate it” link once, after you have used Chrolander for a while, it keeps the day it
+        first ran and a count of shortcuts you have saved. These stay in this browser. A marker that the link was shown is kept in sync
+        storage, so it doesn’t appear again on your other computers. The link opens Chrolander’s Chrome Web Store page only if you click it.
+      </li>
+      <li>
         <strong>Backup files</strong> you export are saved wherever you choose. Chrolander does not keep or upload them.
       </li>
     </ul>

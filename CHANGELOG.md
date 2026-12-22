@@ -2,6 +2,17 @@
 
 Notable changes in each version of Chrolander.
 
+## 0.13.0 (2026-12-22)
+
+### Added
+
+- A small "Enjoying Chrolander? Rate it" link. It appears once, after you save a shortcut, and only when you have used Chrolander for a while. It never comes back, on any of your computers.
+- A help answer explaining why Chrome's Enhanced Safe Browsing may say Chrolander is "not trusted".
+
+### Changed
+
+- The privacy policy now covers what the rating link stores: the day Chrolander first ran and a count of saved shortcuts, kept on your computer, and a synced marker that the link was shown.
+
 ## 0.12.1 (2026-12-22)
 
 ### Fixed
