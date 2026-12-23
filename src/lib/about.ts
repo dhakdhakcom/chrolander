@@ -17,7 +17,7 @@ export function feedbackIssueUrl(title: string, body: string): string | null {
 }
 
 /** Effective date of the Privacy Policy and Terms of Service shown in the extension. */
-export const LEGAL_UPDATED = '22 December 2026';
+export const LEGAL_UPDATED = '23 December 2026';
 
 export function extensionVersion(): string {
   try {

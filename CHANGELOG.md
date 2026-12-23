@@ -2,6 +2,16 @@
 
 Notable changes in each version of Chrolander.
 
+## 0.14.0 (2026-12-23)
+
+### Fixed
+
+- Updates no longer wait for Chrome to restart. Chrome installs an extension update only when none of its pages are open, and a new tab is nearly always open. Chrolander now switches to a downloaded version by itself once all its tabs have been out of sight for 30 seconds, and puts your new tabs back. It waits while you have something typed, a dialog or Settings open.
+
+### Added
+
+- An "Update ready" button at the top of the page when a new version is waiting, to switch to it straight away.
+
 ## 0.13.0 (2026-12-22)
 
 ### Added

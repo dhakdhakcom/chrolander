@@ -6,6 +6,7 @@
   import { tabsStore } from '../lib/tabs.svelte';
   import { trashStore } from '../lib/trash.svelte';
   import { settingsStore } from '../lib/settings.svelte';
+  import { updateStore } from '../lib/update.svelte';
   import { insertionIndex } from '../lib/dnd.svelte';
   import { parseUserUrl } from '../lib/url';
   import AccessBanner from './AccessBanner.svelte';
@@ -30,6 +31,7 @@
     void metaStore.init();
     void tabsStore.init();
     void trashStore.init();
+    void updateStore.init();
   });
 
   // Fetch details for any card that has never been fetched on this machine.
@@ -102,6 +104,14 @@
       </div>
       <SearchBox />
       <div class="flex shrink-0 items-center gap-1">
+      {#if updateStore.ready}
+        <button
+          type="button"
+          class="mr-1 rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-semibold text-[var(--on-accent)] hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+          title="A new version of Chrolander is ready. Click to switch to it now."
+          onclick={() => updateStore.applyNow()}>Update ready</button
+        >
+      {/if}
       {#if layoutStore.visiblePanels.length > 1}
         <button
           type="button"

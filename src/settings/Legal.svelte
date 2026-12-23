@@ -91,6 +91,10 @@
         storage, so it doesn’t appear again on your other computers. The link opens Chrolander’s Chrome Web Store page only if you click it.
       </li>
       <li>
+        <strong>While an update is applied</strong>: a short note of which Chrolander tabs are open, so they can be put back. It stays in
+        this browser and is deleted as soon as the update is done.
+      </li>
+      <li>
         <strong>Backup files</strong> you export are saved wherever you choose. Chrolander does not keep or upload them.
       </li>
     </ul>

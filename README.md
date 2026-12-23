@@ -77,6 +77,7 @@ npm run build        # or: npm run dev   (rebuilds on every save)
 - `src/lib/search.svelte.ts`, `src/newtab/SearchBox.svelte`: search box; `src/lib/keynav.ts`: arrow-key movement between cards
 - `src/lib/snapshots.ts`, `src/settings/Snapshots.svelte`: automatic layout snapshots (`chrome.storage.local` key `S`, last 10)
 - `src/lib/bookmarks.ts`, `src/settings/BookmarkImport.svelte`: one-time Chrome bookmark import (optional `bookmarks` permission)
+- `src/lib/update.svelte.ts`, `src/lib/restore.ts`, `src/background.ts`: applying updates while new tabs are open, and putting the tabs back
 - `screenshots/`: the five 1280×800 store screenshots
 - `src/lib/about.ts`: feedback destination (`FEEDBACK_ISSUES_URL`) and the policies' date
 - `src/newtab/`: the new tab page UI

@@ -149,6 +149,15 @@
   {/snippet}
   {@render q('Any shortcuts worth knowing?', a8)}
 
+  {#snippet aUpdate()}
+    <p>
+      Chrome downloads new versions by itself, usually within a few hours of release. Chrolander switches to one when all its tabs have been
+      out of sight for 30 seconds and you have nothing unfinished in them. If you see <strong>Update ready</strong> at the top of the new tab page, click
+      it to switch straight away. Your shortcuts and open tabs stay as they are.
+    </p>
+  {/snippet}
+  {@render q('How does Chrolander update?', aUpdate)}
+
   {#snippet a9()}
     <p>
       Turn Chrolander off or remove it on

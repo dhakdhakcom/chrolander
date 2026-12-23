@@ -139,3 +139,9 @@ drag into a panel to make a card. Built to be light and fast, and ready for the 
   picked folder becomes a section (subfolders are separate entries), duplicates and non-web links dropped, folders over 50 links
   split into "Name", "Name 2" so each fits the 8 KB sync item limit. Bookmark titles become the cards' local titles unless a fetched
   one exists. Sections are added at the end, after a snapshot, with Undo.
+- **Applying updates** (`src/lib/update.svelte.ts`, `src/lib/restore.ts`, `src/background.ts`): Chrome holds an update back while any
+  extension page is open. Pages listen for `runtime.onUpdateAvailable` (kept in `chrome.storage.session` key `u` for tabs opened
+  later) and call `runtime.reload()` when every Chrolander tab has been hidden for 30 s with nothing typed and no dialog or Settings
+  open, or on "Update ready". `reload()` turns open new tabs into Chrome's default page and closes Settings, so the tabs are noted
+  in `chrome.storage.local` key `U` and the service worker restores them from `onInstalled`. That is the worker's only job. Restore
+  with `tabs.update`, not `tabs.reload`, which keeps Chrome's page.

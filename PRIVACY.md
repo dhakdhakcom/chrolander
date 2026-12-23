@@ -1,6 +1,6 @@
 # Chrolander Privacy Policy
 
-Last updated 22 December 2026
+Last updated 23 December 2026
 
 Chrolander replaces Chrome's new tab page with sections of shortcut cards and a list of your open tabs. This policy explains exactly
 what it reads, what it stores, and where that data goes. The same text is shown inside the extension at Settings → Privacy Policy.
@@ -57,6 +57,8 @@ cards then show the tab title and icon instead.
 - **The rating link**: to show a "Rate it" link once, after you have used Chrolander for a while, it keeps the day it first ran and a
   count of shortcuts you have saved. These stay in this browser. A marker that the link was shown is kept in sync storage, so it
   doesn't appear again on your other computers. The link opens Chrolander's Chrome Web Store page only if you click it.
+- **While an update is applied**: a short note of which Chrolander tabs are open, so they can be put back. It stays in this browser and
+  is deleted as soon as the update is done.
 - **Backup files** you export are saved wherever you choose. Chrolander does not keep or upload them.
 
 ## What Chrolander does not do

@@ -18,6 +18,11 @@ export default defineConfig(({ mode }) => ({
       input: {
         newtab: resolve(import.meta.dirname, 'newtab.html'),
         settings: resolve(import.meta.dirname, 'settings.html'),
+        background: resolve(import.meta.dirname, 'src/background.ts'),
+      },
+      output: {
+        // The manifest names the service worker, so its file name must not change.
+        entryFileNames: (chunk) => (chunk.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js'),
       },
     },
   },

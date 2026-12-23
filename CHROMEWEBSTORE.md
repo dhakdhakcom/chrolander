@@ -1,6 +1,6 @@
 # Chrome Web Store listing: Chrolander
 
-Last updated: 22 December 2026 · Version 0.13.0
+Last updated: 23 December 2026 · Version 0.14.0
 
 Copy-paste source for the Chrome Developer Dashboard. Keep it in step with `public/manifest.json` and [PRIVACY.md](PRIVACY.md).
 This file is not shipped in the extension: the upload ZIP contains only the built `dist` folder (see [README.md](README.md#release)).
@@ -12,7 +12,7 @@ This file is not shipped in the extension: the upload ZIP contains only the buil
    tab, set the publisher name (for example "dhakdhakcom") and verify the contact email. The email is shown publicly on the
    listing, so pick one you are happy to share. Turning on 2-Step Verification for that Google account is required to publish.
 2. **Build the ZIP.** Run `npm run check` and `npm run build`, then zip the contents of `dist` (see [README.md](README.md#release)).
-   The ZIP for this version is `chrolander-0.13.0.zip`.
+   The ZIP for this version is `chrolander-0.14.0.zip`.
 3. **Create the item.** In the dashboard click **New item** and upload the ZIP. The dashboard reads the name, version,
    description and icon from the manifest.
 4. **Store listing tab.** Paste the summary and the detailed description from the section below. Set the category and
@@ -57,7 +57,7 @@ WHY CHROLANDER
 • No caps, no paywall. Every feature is free, and Chrolander sets no limit on sections or shortcuts. Only Chrome's own sync space (a few hundred shortcuts) applies, and sections you keep on one computer don't count toward it.
 • Your data stays yours. Shortcuts live in Chrome's own storage and sync through your Google account, never through ours. Nothing is sent to the developer, and nothing is collected.
 • Hard to lose your work. Deletes come with Undo, a 30-day Trash keeps what you remove, Chrolander keeps a daily snapshot of your layout on each computer that you can restore with one click, and you can export a backup file at any time.
-• Light and fast. The page appears instantly. Chrolander runs nothing in the background: when no new tab is open, it isn't running at all. No widgets, feeds or trackers slow it down.
+• Light and fast. The page appears instantly. When no new tab is open, Chrolander isn't running, apart from a brief moment after an install or update. No widgets, feeds or trackers slow it down.
 • Asks for as little as possible. At install it needs only your open tabs and its own storage. Reading site descriptions and importing bookmarks are optional, asked for only when you choose them, and the bookmark access is given back straight after the import.
 • Open source. Anyone can read the code and check every claim on this page.
 
@@ -133,7 +133,7 @@ Paste each row's justification into the matching box.
 | Permission | What the user sees at install | Justification |
 |---|---|---|
 | `tabs` | "Read your browsing history" | The new tab page lists the user's currently open tabs (title, URL, favicon) in a side panel so they can switch to a tab, close it, or drag it into a section to save it as a shortcut card. It also marks open tabs that are already saved. Tabs are read only while the new tab page is open, are never transmitted, and are stored only when the user explicitly saves one as a card. The extension does not use the `history` API. |
-| `storage` | No warning | Saves the user's sections, shortcuts, friendly names, colors and settings in `chrome.storage.sync` so they appear on the user's other signed-in computers, plus a small device list (a random id per install, a user-editable name and the day it last opened) so the user can choose which computers show a section. Uses `chrome.storage.local` for device-only sections, the cache of fetched card titles and descriptions, the 30-day Trash of deleted items, small local preferences, and a first-use date and saved-shortcut count used only to show a "Rate it" link once. Nothing is sent to the developer. |
+| `storage` | No warning | Saves the user's sections, shortcuts, friendly names, colors and settings in `chrome.storage.sync` so they appear on the user's other signed-in computers, plus a small device list (a random id per install, a user-editable name and the day it last opened) so the user can choose which computers show a section. Uses `chrome.storage.local` for device-only sections, the cache of fetched card titles and descriptions, the 30-day Trash of deleted items, small local preferences, and a first-use date and saved-shortcut count used only to show a "Rate it" link once. While an update is applied, it briefly notes which Chrolander tabs are open so they can be put back. Nothing is sent to the developer. |
 | `favicon` | No warning | Shows each card's and each open tab's site icon from Chrome's local favicon cache (`chrome-extension://<id>/_favicon/`), so no network request is made to display icons. |
 | `bookmarks` (optional permission) | "Read and change your bookmarks", shown only when requested | Requested at runtime only when the user clicks "Import Chrome bookmarks" in Settings. The bookmark tree is read once to list folders that contain links; the folders the user picks are added as sections of shortcut cards. The permission is removed with `chrome.permissions.remove` as soon as the tree has been read, so the extension holds no bookmark access afterwards. Bookmarks are never changed and never transmitted. |
 | `<all_urls>` (optional host permission) | "Read and change all your data on all websites", shown only when requested | Requested at runtime, only after the user clicks to allow it, to fetch the page the user is saving as a shortcut and read its `<title>` and description meta tags for the card. The fetch is a single GET with `credentials: 'omit'`, reads at most the first 512 KB, stops at `</head>`, and parses it in an inert `<template>` element so no page script runs. No content scripts are injected and no page the user browses is read or modified. The extension works fully without it. Shortcut URLs differ for every user, so the hosts cannot be listed in advance. |
@@ -196,6 +196,7 @@ The same text is shown inside the extension at `settings.html#privacy` (source: 
 
 | Version | Date | Changes |
 |---|---|---|
+| 0.14.0 | 2026-12-23 | Updates apply without restarting Chrome: by themselves once all Chrolander tabs have been out of sight for 30 seconds, or with an "Update ready" button. Open new tabs come back afterwards. Adds a small service worker that runs only after an install or update. No new permissions. |
 | 0.13.0 | 2026-12-22 | One-time "Rate it" link after saving a shortcut, once someone has used Chrolander for a while. New help answer about the Enhanced Safe Browsing warning. Privacy policy updated for the rating link. Includes the 0.12.1 crash fix. No new permissions. |
 | 0.12.1 | 2026-12-22 | Fixed the new tab page crashing (STATUS_ACCESS_VIOLATION) when saving a site that sets an `application-title` meta tag, because of a Chrome 159 bug. |
 | 0.12.0 | 2026-11-30 | Search box for shortcuts and open tabs (start typing, or press /). Arrow-key navigation between cards and tabs, Delete to trash a card. Collapse or expand all sections, with a shortcut count on collapsed sections. Automatic daily snapshots kept on each computer, with Restore in Settings. Import Chrome bookmark folders as sections (optional `bookmarks` permission, asked for on click and given back straight away). |
