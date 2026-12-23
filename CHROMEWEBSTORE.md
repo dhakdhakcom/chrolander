@@ -57,7 +57,7 @@ WHY CHROLANDER
 • No caps, no paywall. Every feature is free, and Chrolander sets no limit on sections or shortcuts. Only Chrome's own sync space (a few hundred shortcuts) applies, and sections you keep on one computer don't count toward it.
 • Your data stays yours. Shortcuts live in Chrome's own storage and sync through your Google account, never through ours. Nothing is sent to the developer, and nothing is collected.
 • Hard to lose your work. Deletes come with Undo, a 30-day Trash keeps what you remove, Chrolander keeps a daily snapshot of your layout on each computer that you can restore with one click, and you can export a backup file at any time.
-• Light and fast. The page appears instantly. When no new tab is open, Chrolander isn't running, apart from a brief moment after an install or update. No widgets, feeds or trackers slow it down.
+• Light and fast. The page appears instantly. When no new tab is open, Chrolander isn't running, apart from about half a minute after Chrolander or Chrome itself is installed or updated. No widgets, feeds or trackers slow it down.
 • Asks for as little as possible. At install it needs only your open tabs and its own storage. Reading site descriptions and importing bookmarks are optional, asked for only when you choose them, and the bookmark access is given back straight after the import.
 • Open source. Anyone can read the code and check every claim on this page.
 
@@ -196,7 +196,7 @@ The same text is shown inside the extension at `settings.html#privacy` (source: 
 
 | Version | Date | Changes |
 |---|---|---|
-| 0.14.0 | 2026-12-23 | Updates apply without restarting Chrome: by themselves once all Chrolander tabs have been out of sight for 30 seconds, or with an "Update ready" button. Open new tabs come back afterwards. Adds a small service worker that runs only after an install or update. No new permissions. |
+| 0.14.0 | 2026-12-23 | Updates apply without restarting Chrome: by themselves once all Chrolander tabs have been out of sight for 30 seconds, or with an "Update ready" button. Open new tabs come back afterwards. Adds a small service worker that runs for about 30 seconds after Chrolander or Chrome is installed or updated. No new permissions. |
 | 0.13.0 | 2026-12-22 | One-time "Rate it" link after saving a shortcut, once someone has used Chrolander for a while. New help answer about the Enhanced Safe Browsing warning. Privacy policy updated for the rating link. Includes the 0.12.1 crash fix. No new permissions. |
 | 0.12.1 | 2026-12-22 | Fixed the new tab page crashing (STATUS_ACCESS_VIOLATION) when saving a site that sets an `application-title` meta tag, because of a Chrome 159 bug. |
 | 0.12.0 | 2026-11-30 | Search box for shortcuts and open tabs (start typing, or press /). Arrow-key navigation between cards and tabs, Delete to trash a card. Collapse or expand all sections, with a shortcut count on collapsed sections. Automatic daily snapshots kept on each computer, with Restore in Settings. Import Chrome bookmark folders as sections (optional `bookmarks` permission, asked for on click and given back straight away). |
